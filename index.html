@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventario El Maestro · Demo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#205EA8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventario">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: herramienta de mostrador, clara y tranquila, para gente de todas las edades
+   IDEA: el tablero de una ferretería ordenada: cada cosa en su sitio y a la vista
+   PICTURE: la propia app funcionando (es lo que se pidió)
+   COLOUR and TYPE: azul #205EA8, verde #20A36A, ámbar #F3A63B, fondo #F1F3F5; Inter
+   LAYOUT: menú lateral en tablet horizontal, barra inferior en vertical y celular */
+:root{color-scheme:light;--az:#205EA8;--az2:#E8F0FA;--ve:#20A36A;--ve2:#E6F5EE;--ved:#126B45;--am:#F3A63B;--am2:#FDF0DB;--amd:#8A5A00;--ro:#C8372D;--ro2:#FBE3E1;--rod:#A12C24;--bg:#F1F3F5;--ink:#1B2733;--mu:#5B6875;--ln:#D5DBE2;--ln2:#EEF1F4;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7FA9DD;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid #E1E5EA;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--az);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:16px}.brand small{color:var(--mu);font-size:12px}
+.nav{display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;border-radius:12px;border:0;background:none;font-weight:500;font-size:16px;text-align:left;width:100%}
+.nav:hover{background:#F4F6F8}.nav.on{background:var(--az2);color:var(--az);font-weight:700}
+.sync{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--ve2);color:var(--ved);font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ve);flex:none}
+.me{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:12px;border:0;background:none;width:100%;text-align:left}
+.me:hover{background:#F4F6F8}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:var(--ink)}
+.main{padding:24px clamp(16px,3vw,32px) 40px;display:flex;flex-direction:column;gap:18px}
+.bnav{display:none}
+@media (max-width:899px){
+ .shell{grid-template-columns:1fr}.side{display:none}
+ .main{padding-bottom:110px}
+ .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E1E5EA;padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+ .bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;color:#3D4752;padding:6px 0;border-radius:10px}
+ .bnav button.on{color:var(--az);font-weight:700;background:var(--az2)}
+}
+h1{margin:0;font-size:clamp(22px,3vw,28px);line-height:1.15}
+h2{margin:0;font-size:18px}
+.sub{color:var(--mu);font-size:14px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grow{flex:1}
+.card{background:var(--card);border-radius:16px;padding:16px 18px}
+.btn{height:52px;padding:0 20px;border-radius:14px;border:0;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none}
+.b-az{background:var(--az);color:#fff}.b-ve{background:var(--ve);color:#fff}.b-wa{background:#1FA855;color:#fff}.b-ro{background:var(--ro);color:#fff}
+.b-ol{background:#fff;border:2px solid #C9D6E6;color:var(--az)}.b-gr{background:#E1E5EA;color:#3D4752}.b-ghost{background:none;color:var(--az)}
+.btn:disabled{background:#E1E5EA;color:var(--mu);cursor:not-allowed}
+.big{height:64px;font-size:18px;border-radius:16px;padding:0 26px}
+.back{height:48px;padding:0 16px 0 10px;border-radius:12px;background:#fff;border:1px solid var(--ln);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.search{display:flex;align-items:center;gap:10px;height:56px;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:0 8px 0 16px;width:100%}
+.search input{flex:1;border:0;outline:0;font-size:17px;background:transparent;height:100%}
+.scanbtn{height:42px;padding:0 14px;border:0;border-radius:10px;background:var(--az2);color:var(--az);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.pill{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
+.p-ok{background:var(--ve2);color:var(--ved)}.p-am{background:var(--am2);color:var(--amd)}.p-ro{background:var(--ro2);color:var(--rod)}.p-az{background:var(--az2);color:var(--az)}.p-gr{background:#F1F3F5;color:#3D4752}
+.chip{flex:none;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:#fff;font-size:15px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;width:100%;border:0;background:none;text-align:left}
+.list>*+*,.list>.li+.li{border-top:1px solid var(--ln2)}
+.li .t{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.li .s{font-size:14px;color:var(--mu)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.movgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px}
+@media (max-width:760px){.sum{position:static}.movgrid .row>b.grow{flex-basis:100%}.movgrid{grid-template-columns:1fr}.stepper button{width:64px;height:64px}.qty{height:72px}.qty input{font-size:38px}}
+@media (max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+.kpi span{display:block;font-size:14px;color:var(--mu);font-weight:500}.kpi b{display:block;font-size:clamp(24px,3vw,30px);line-height:1.2}.kpi small{color:var(--mu);font-size:13px}
+.act{height:80px;border-radius:16px;border:0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:14px;padding:0 20px;color:#fff;text-align:left}
+.act i{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none;font-style:normal}
+.empty{padding:28px;text-align:center;color:var(--mu)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:#1B2733;color:#fff;border-radius:14px;padding:12px 12px 12px 20px;display:flex;align-items:center;gap:14px;font-weight:600;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
+@media (max-width:899px){.toast{bottom:100px}}
+.toast button{height:42px;border-radius:10px;border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:700;padding:0 14px}
+.veil{position:fixed;inset:0;background:rgba(17,27,38,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+@media (min-width:700px){.veil{align-items:center}}
+.dlg{background:#fff;border-radius:22px;padding:24px;width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#3D4752}
+.field input,.field select{height:52px;border-radius:12px;border:1px solid var(--ln);padding:0 14px;font-size:17px;font-weight:500;color:var(--ink);background:#fff}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:80px;height:80px;border-radius:20px;font-size:34px;font-weight:700;flex:none}
+.qty{flex:1;height:80px;border-radius:20px;background:#F7F8FA;border:2px solid var(--az);display:flex;align-items:center;justify-content:center;gap:10px}
+.qty input{width:100%;text-align:center;border:0;background:transparent;font-size:46px;font-weight:700;outline:0}
+.seg{display:flex;background:#E1E5EA;border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{height:44px;padding:0 18px;border:0;border-radius:11px;background:transparent;font-weight:600;color:#3D4752;font-size:15px}
+.seg button.on{background:#fff;color:var(--az);font-weight:700}
+.sum{position:sticky;bottom:0;background:#fff;border-radius:18px;padding:14px 14px 14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(27,39,51,.06)}
+@media (max-width:899px){.sum{bottom:86px}}
+.pinpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(300px,100%)}
+.pinpad button{height:68px;border-radius:16px;border:1px solid var(--ln);background:#fff;font-size:26px;font-weight:600}
+.pdots{display:flex;gap:16px;height:24px;align-items:center}
+.pdots span{width:18px;height:18px;border-radius:50%;border:2px solid #9AA6B2}.pdots span.f{background:var(--az);border-color:var(--az)}
+table{border-collapse:collapse;width:100%}
+td,th{padding:10px 8px;text-align:left;border-top:1px solid var(--ln2);font-size:15px}
+th{font-size:13px;color:var(--mu);border-top:0;background:#F7F8FA}
+.num{text-align:right;white-space:nowrap}
+.bar{height:14px;border-radius:4px;background:#F1F3F5;overflow:hidden}.bar i{display:block;height:100%;background:var(--az);border-radius:4px}
+.cinput{width:110px;height:48px;border-radius:10px;border:1px solid var(--ln);text-align:center;font-size:18px;font-weight:700}
+.note{font-size:13px;color:var(--mu)}
+.loading{min-height:100vh;display:grid;place-items:center;color:var(--mu);font-size:17px}
+.cambox{position:relative;border-radius:20px;overflow:hidden;background:#141B23;aspect-ratio:4/3;max-height:52vh;width:100%}
+.cambox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camframe{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:4px solid rgba(255,255,255,.95);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.camline{position:absolute;left:8%;right:8%;top:50%;height:3px;background:var(--am);border-radius:3px;animation:scanl 1.6s ease-in-out infinite alternate}
+@keyframes scanl{from{transform:translateY(-34px)}to{transform:translateY(34px)}}
+.camtip{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#fff;font-weight:700;font-size:17px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+</style>
+<div id="app"><div class="loading">Cargando inventario de la ferretería…</div></div>
+<input type="file" id="fileXls" accept=".xlsx,.xls,.csv,.txt" hidden>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+
+<script>
+{
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = n => Number(n).toLocaleString('es-CO', {maximumFractionDigits: 2});
+const money = n => '$' + Math.round(n).toLocaleString('es-CO');
+const moneyM = n => '$' + (n / 1e6).toLocaleString('es-CO', {maximumFractionDigits: n >= 1e8 ? 0 : 1}) + ' M';
+const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const pad = n => String(n).padStart(2, '0');
+const nowStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const todayStr = () => nowStr().slice(0, 10);
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function hora(t) { let [h, m] = t.slice(11, 16).split(':').map(Number); const ap = h >= 12 ? 'p. m.' : 'a. m.'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + ap; }
+function cuando(t) { if (t.slice(0, 10) === todayStr()) return 'hoy ' + hora(t); const [y, mo, d] = t.slice(0, 10).split('-').map(Number); return d + ' ' + MESES[mo - 1] + ' ' + hora(t); }
+const ICON = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  swap: '<path d="M7 7h13l-4-4"/><path d="M17 17H4l4 4"/>',
+  count: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  cart: '<path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
+  file: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6M9 14l3-3 3 3"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  scan: '<path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M17 8v8"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>', check: '<path d="M5 12l5 5 9-10"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chat: '<path d="M4 20l1.4-4A8 8 0 1112 20a8 8 0 01-3.9-1z"/>', box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+};
+const ic = (n, sz = 22, sw = 2) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---------- datos ---------- */
+const STORE = 'inv-demo-maestro-v1';
+let D = null;                 // datos base
+let P = {};                   // estado persistente
+const S = { view: 'lock', user: null, pin: '', pickUser: 0, q: '', cat: 0, alertOnly: false, sel: null, mov: null, conteo: null, pedido: null, imp: null, scan: null, dlg: null, toast: null, rep: null };
+const COLORS = ['#F3A63B', '#BFEBD5', '#B9D3F2', '#F3A63B', '#D9C2F0', '#F7C6BE'];
+const PERM = {
+  Administrador: ['SALIDA', 'ENTRADA', 'AJUSTE', 'conteo', 'reportes', 'pedido', 'importar', 'costos'],
+  Supervisora: ['SALIDA', 'ENTRADA', 'AJUSTE', 'conteo', 'reportes', 'pedido', 'importar', 'costos'],
+  Bodeguero: ['ENTRADA', 'conteo'], Vendedora: ['SALIDA'], Vendedor: ['SALIDA']
+};
+const can = a => S.user && PERM[S.user.rol].includes(a);
+
+function loadP() { try { P = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { P = {}; } P.movs ||= []; P.extra ||= []; P.wa ||= ''; P.empty ||= false; }
+function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} }
+
+let CAT = {}, PROD = {}, VARS = [], VBYID = {}, PRES = {};
+function build() {
+  CAT = {}; D.cats.forEach(c => CAT[c[0]] = { id: c[0], n: c[1], p: c[2] });
+  PROD = {}; D.prods.forEach(p => PROD[p[0]] = { id: p[0], n: p[1], m: p[2], c: p[3] });
+  PRES = D.pres;
+  VARS = [];
+  if (!P.empty) D.vars.forEach(v => VARS.push({ id: v[0], pid: v[1], sku: v[2], ean: v[3], var: v[4], u: v[5], costo: v[6], precio: v[7], s0: v[8], min: v[9], ubic: v[10] }));
+  P.extra.forEach(x => { if (x.cat && !CAT[x.cat.id]) CAT[x.cat.id] = x.cat; PROD[x.prod.id] = x.prod; const i = VARS.findIndex(v => v.sku === x.v.sku); if (i >= 0) VARS[i] = x.v; else VARS.push(x.v); });
+  VBYID = {}; VARS.forEach(v => { v.nombre = PROD[v.pid].n + (v.var && v.var !== 'Estándar' ? ' ' + v.var : ''); v.marca = PROD[v.pid].m; v.sub = PROD[v.pid].c; v.top = CAT[v.sub] ? (CAT[v.sub].p || v.sub) : 0; v.key = norm(v.nombre + ' ' + v.sku + ' ' + v.ean + ' ' + v.marca); VBYID[v.id] = v; });
+}
+const SIGN = { SALIDA: -1, AJUSTE_NEGATIVO: -1, ENTRADA: 1, AJUSTE_POSITIVO: 1 };
+function stock(v) { let s = v.s0; for (const m of P.movs) if (m.vid === v.id) s += SIGN[m.tipo] * m.q; return Math.round(s * 100) / 100; }
+function estado(v) { const s = stock(v); return s <= 0 ? 'Agotado' : s <= v.min ? 'Bajo mínimo' : 'OK'; }
+const pillEst = e => `<span class="pill ${e === 'Agotado' ? 'p-ro' : e === 'Bajo mínimo' ? 'p-am' : 'p-ok'}">${e}</span>`;
+const UN = { UND: 'und', M: 'm', KG: 'kg', BUL: 'bultos', GL: 'gal', PAR: 'pares', RLL: 'rollos', PLG: 'pliegos', M2: 'm²' };
+const un = u => UN[u] || String(u).toLowerCase();
+function alertas() { return VARS.map(v => ({ v, s: stock(v) })).filter(x => x.s <= x.v.min).sort((a, b) => (a.s > 0) - (b.s > 0) || a.s / Math.max(a.v.min, 1) - b.s / Math.max(b.v.min, 1)); }
+function allMovs() {
+  const ses = P.movs.slice().reverse().map(m => ({ t: m.t, tipo: m.tipo, vid: m.vid, q: m.q, who: m.who, motivo: m.motivo, ses: true }));
+  const base = P.empty ? [] : D.movs.slice().reverse().map(m => ({ t: m[0], tipo: m[1], vid: m[2], q: m[3], who: m[4], motivo: m[5] }));
+  return ses.concat(base);
+}
+function search(q, list = VARS, lim = 60) {
+  const t = norm(q).split(/\s+/).filter(Boolean);
+  if (!t.length) return list.slice(0, lim);
+  const r = [];
+  for (const v of list) { if (v.ean === q.trim() || norm(v.sku) === norm(q.trim())) { r.unshift(v); continue; } if (t.every(x => v.key.includes(x))) r.push(v); if (r.length >= 400) break; }
+  return r.slice(0, lim);
+}
+
+/* ---------- render ---------- */
+function render() {
+  const app = $('#app');
+  if (!D) return;
+  if (S.view === 'lock' || !S.user) { app.innerHTML = vLock(); return; }
+  const V = { inicio: vInicio, productos: vProductos, mov: vMov, conteo: vConteo, reportes: vReportes, pedido: vPedido, importar: vImportar, ajustes: vAjustes }[S.view] || vInicio;
+  const navs = [['inicio', 'home', 'Inicio'], ['productos', 'grid', 'Productos'], ['mov', 'swap', 'Movimientos'], ['conteo', 'count', 'Conteo físico'], ['reportes', 'chart', 'Reportes']];
+  const extras = [['pedido', 'cart', 'Pedido sugerido'], ['importar', 'file', 'Importar Excel'], ['ajustes', 'gear', 'Ajustes de la demo']];
+  const u = S.user;
+  app.innerHTML = `<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="logo"><span style="color:#fff">${ic('box', 22)}</span></div><div><b>El Maestro</b><small>Inventario</small></div></div>
+    ${navs.map(n => `<button class="nav ${S.view === n[0] ? 'on' : ''}" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}
+    <div style="height:1px;background:#E1E5EA;margin:6px"></div>
+    ${extras.map(n => `<button class="nav ${S.view === n[0] ? 'on' : ''}" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}
+    <div class="grow"></div>
+    <div class="sync"><span class="dot"></span>Guardado en este equipo</div>
+    <button class="me" data-act="lock" aria-label="Bloquear y cambiar de usuario"><span class="av" style="background:${u.color}">${esc(u.ini)}</span><span class="grow"><b style="display:block;font-size:14px">${esc(u.n)}</b><small style="color:var(--mu);font-size:12px">${esc(u.rol)}</small></span><span style="color:var(--mu)">${ic('lock', 20)}</span></button>
+  </aside>
+  <main class="main" id="main">${V()}</main>
+  <nav class="bnav">${[['inicio', 'home', 'Inicio'], ['productos', 'grid', 'Productos'], ['mov', 'swap', 'Movimiento'], ['pedido', 'cart', 'Pedido'], ['mas', 'gear', 'Más']].map(n => `<button class="${S.view === n[0] || (n[0] === 'mas' && ['conteo', 'reportes', 'importar', 'ajustes'].includes(S.view)) ? 'on' : ''}" data-act="${n[0] === 'mas' ? 'mas' : 'go'}" data-v="${n[0]}">${ic(n[1], 24)}${n[2]}</button>`).join('')}</nav>
+</div>${S.dlg ? vDlg() : ''}${S.toast ? `<div class="toast" role="status">${esc(S.toast.msg)}${S.toast.undo ? '<button data-act="undo">Deshacer</button>' : ''}</div>` : ''}`;
+  camSync();
+}
+function camSync() { if (S.dlg === 'scan' && S.scan && S.scan.live && !S.scan.found) attachCam(); else if (CAM.stream) stopCam(); }
+function rerender(keepFocus) {
+  const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart;
+  render();
+  if (keepFocus && id) { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+function toast(msg, undo) { clearTimeout(S.tt); S.toast = { msg, undo }; render(); S.tt = setTimeout(() => { S.toast = null; render(); }, undo ? 7000 : 3500); }
+const searchBox = (id, ph, val) => `<label class="search">${ic('search', 22)}<input id="${id}" data-in="${id}" value="${esc(val)}" placeholder="${ph}" aria-label="Buscar producto" autocomplete="off"><button class="scanbtn" data-act="scan" aria-label="Escanear código de barras">${ic('scan', 20)}<span>Escanear</span></button></label>`;
+
+/* ---------- bloqueo ---------- */
+function vLock() {
+  const us = D.users, sel = us[S.pickUser];
+  return `<div style="min-height:100vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
+  <section style="background:var(--az);color:#fff;padding:32px clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:14px">
+    <div class="row"><div class="logo" style="background:rgba(255,255,255,.16)">${ic('box', 22)}</div><div><b style="display:block">El Maestro</b><small style="color:#D6E4F5">Inventario · demo</small></div></div>
+    <div style="font-size:clamp(40px,6vw,58px);font-weight:700;line-height:1.05;padding-top:8px">${hora(nowStr())}</div>
+    <div style="color:#D6E4F5;font-weight:600">¿Quién va a usar la tablet?</div>
+    <div style="display:flex;flex-direction:column;gap:6px">${us.map((u, i) => `<button data-act="pickuser" data-i="${i}" style="display:flex;align-items:center;gap:12px;height:58px;padding:0 12px;border-radius:12px;border:0;text-align:left;${i === S.pickUser ? 'background:#fff;color:var(--ink)' : 'background:rgba(255,255,255,.1);color:#fff'}"><span class="av" style="background:${COLORS[i]}">${esc(u[1].split(' ').map(w => w[0]).slice(0, 2).join(''))}</span><span><b style="display:block;font-size:16px">${esc(u[1])}</b><small style="opacity:.8">${esc(u[2])}</small></span></button>`).join('')}</div>
+  </section>
+  <section style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 18px">
+    <span class="av" style="width:84px;height:84px;font-size:28px;background:${COLORS[S.pickUser]}">${esc(sel[1].split(' ').map(w => w[0]).slice(0, 2).join(''))}</span>
+    <div style="text-align:center"><h1>Hola, ${esc(sel[1].split(' ')[0])}</h1><div class="sub">Escribe tu PIN de 4 dígitos · en la demo es <b>1234</b></div></div>
+    <div class="pdots" aria-live="polite">${[0, 1, 2, 3].map(i => `<span class="${i < S.pin.length ? 'f' : ''}"></span>`).join('')}</div>
+    ${S.pinErr ? '<div class="pill p-ro">PIN incorrecto, intenta otra vez</div>' : ''}
+    <div class="pinpad">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button data-act="pin" data-k="${k}">${k}</button>`).join('')}<button data-act="pin" data-k="C" style="font-size:15px;color:var(--az);border:0;background:none">Borrar</button><button data-act="pin" data-k="0">0</button><button data-act="pin" data-k="B" aria-label="Borrar un dígito" style="font-size:22px">⌫</button></div>
+  </section></div>`;
+}
+
+/* ---------- inicio ---------- */
+function vInicio() {
+  const al = alertas(), ag = al.filter(x => x.s <= 0).length, hoy = P.movs.filter(m => m.t.slice(0, 10) === todayStr());
+  const h = new Date().getHours(), sal = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const mv = allMovs().slice(0, 6);
+  return `<div class="row"><div class="grow"><h1>${sal}, ${esc(S.user.n.split(' ')[0])}</h1><div class="sub">${esc(D.negocio)} · ${VARS.length.toLocaleString('es-CO')} referencias</div></div><div style="flex:1 1 380px">${searchBox('qhome', 'Buscar por nombre, código o SKU', '')}</div></div>
+  <div class="grid3">
+    <button class="act" style="background:var(--az)" data-act="newmov" data-t="SALIDA"><i>${ic('down', 26, 2.4)}</i>Registrar salida</button>
+    <button class="act" style="background:var(--ve)" data-act="newmov" data-t="ENTRADA"><i>${ic('up', 26, 2.4)}</i>Registrar entrada</button>
+    <button class="act" style="background:#fff;color:var(--az);border:2px solid #C9D6E6" data-act="go" data-v="pedido"><i style="background:var(--az2)">${ic('cart', 26, 2.2)}</i>Armar pedido</button>
+  </div>
+  <div class="grid4">
+    <div class="card kpi"><span>Referencias</span><b>${VARS.length.toLocaleString('es-CO')}</b><small>en tu inventario</small></div>
+    <button class="card kpi" style="border:0;border-top:4px solid var(--am);text-align:left" data-act="alertas"><span style="color:var(--amd);font-weight:600">Bajo el mínimo</span><b>${al.length - ag}</b><small>toca para verlas</small></button>
+    <button class="card kpi" style="border:0;border-top:4px solid var(--ro);text-align:left" data-act="alertas"><span style="color:var(--rod);font-weight:600">Agotados</span><b>${ag}</b><small>sin unidades</small></button>
+    <div class="card kpi"><span>Registrados hoy</span><b>${hoy.length}</b><small>${hoy.filter(m => m.tipo === 'SALIDA').length} salidas · ${hoy.filter(m => m.tipo === 'ENTRADA').length} entradas</small></div>
+  </div>
+  <div class="grid2">
+    <section class="card"><div class="row" style="padding-bottom:6px"><h2 class="grow">Necesitan reposición</h2><button class="btn b-az" style="height:44px;font-size:15px" data-act="go" data-v="pedido">${ic('cart', 18)}Armar pedido</button></div>
+      <div class="list">${al.slice(0, 6).map(x => `<button class="li" data-act="ficha" data-id="${x.v.id}"><span class="grow"><span class="t">${esc(x.v.nombre)}</span><span class="s">Quedan ${nf(x.s)} ${un(x.v.u)} · mínimo ${nf(x.v.min)}</span></span>${pillEst(x.s <= 0 ? 'Agotado' : 'Bajo mínimo')}</button>`).join('') || '<div class="empty">Todo está por encima del mínimo.</div>'}</div>
+      ${al.length > 6 ? `<button class="btn b-ghost" data-act="alertas" style="width:100%">Ver las ${al.length}</button>` : ''}</section>
+    <section class="card"><div class="row" style="padding-bottom:6px"><h2 class="grow">Últimos movimientos</h2><button class="btn b-ghost" style="height:44px" data-act="go" data-v="mov">Ver todos</button></div>
+      <div class="list">${mv.map(movRow).join('') || '<div class="empty">Aún no hay movimientos.</div>'}</div></section>
+  </div>`;
+}
+function movRow(m) {
+  const v = VBYID[m.vid]; if (!v) return '';
+  const neg = SIGN[m.tipo] < 0, lbl = { SALIDA: 'Salida', ENTRADA: 'Entrada', AJUSTE_POSITIVO: 'Ajuste +', AJUSTE_NEGATIVO: 'Ajuste −', SALDO_INICIAL: 'Saldo' }[m.tipo];
+  return `<div class="li"><span style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:700;font-size:20px;${neg ? 'background:var(--az2);color:var(--az)' : 'background:var(--ve2);color:var(--ved)'}">${neg ? '−' : '+'}</span><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${lbl} · ${esc(m.who)} · ${cuando(m.t)}${m.ses ? ' · <b style="color:var(--az)">nuevo</b>' : ''}</span></span><b style="white-space:nowrap">${nf(m.q)} ${un(v.u)}</b></div>`;
+}
+
+/* ---------- productos ---------- */
+function vProductos() {
+  const tops = Object.values(CAT).filter(c => !c.p && VARS.some(v => v.top === c.id));
+  let list = VARS;
+  if (S.cat) list = list.filter(v => v.top === S.cat);
+  if (S.alertOnly) list = list.filter(v => stock(v) <= v.min);
+  const total = S.q ? null : list.length;
+  const res = search(S.q, list, 80);
+  return `<div class="row"><h1 class="grow">Productos</h1>${can('importar') ? `<button class="btn b-ol" data-act="go" data-v="importar">${ic('file', 20)}Importar Excel</button>` : ''}</div>
+  ${searchBox('qprod', 'Escribe: cemento, tornillo 1/2, cable 12…', S.q)}
+  <div class="chips"><button class="chip ${!S.cat && !S.alertOnly ? 'on' : ''}" data-act="cat" data-c="0">Todas</button><button class="chip ${S.alertOnly ? 'on' : ''}" style="${S.alertOnly ? '' : 'background:var(--am2);color:var(--amd);border-color:#F3C98A;font-weight:600'}" data-act="alertonly">Con alertas · ${alertas().length}</button>${tops.map(c => `<button class="chip ${S.cat === c.id ? 'on' : ''}" data-act="cat" data-c="${c.id}">${esc(c.n)}</button>`).join('')}</div>
+  <section class="card" style="padding:6px 18px"><div class="list">${res.map(v => { const s = stock(v); return `<button class="li" data-act="ficha" data-id="${v.id}"><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${esc(v.marca)} · ${esc(v.sku)} · ${esc(v.ubic)}</span></span><span style="text-align:right;flex:none"><b style="display:block">${nf(s)} ${un(v.u)}</b><small class="note">${money(v.precio)}</small></span>${pillEst(estado(v))}</button>`; }).join('') || '<div class="empty">No encontramos productos con esa búsqueda. Prueba con otra palabra.</div>'}</div></section>
+  <div class="note">${res.length >= 80 ? 'Mostrando los primeros 80' + (total ? ' de ' + total.toLocaleString('es-CO') : '') + '. Escribe para encontrar más rápido.' : res.length + ' resultados'}</div>`;
+}
+function vFicha(v) {
+  const s = stock(v), e = estado(v), pres = PRES[v.id] || [], mv = allMovs().filter(m => m.vid === v.id).slice(0, 5);
+  return `<div class="row"><div class="grow"><div class="sub">${esc(CAT[v.top]?.n || '')} › ${esc(CAT[v.sub]?.n || '')}</div><h2 style="font-size:22px">${esc(v.nombre)}</h2><div class="sub">${esc(v.marca)} · ${esc(v.sku)} · código ${esc(v.ean)}</div></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="card kpi" style="background:#F7F8FA"><span>Disponible</span><b style="color:${e === 'OK' ? 'var(--ved)' : e === 'Agotado' ? 'var(--rod)' : 'var(--amd)'}">${nf(s)} ${un(v.u)}</b><small>${e === 'OK' ? 'Todo bien' : e}</small></div>
+    <div class="card kpi" style="background:#F7F8FA"><span>Mínimo</span><b>${nf(v.min)} ${un(v.u)}</b><small>avisa al bajar de aquí</small></div>
+    <div class="card kpi" style="background:#F7F8FA"><span>Precio de venta</span><b>${money(v.precio)}</b><small>${can('costos') ? 'costo ' + money(v.costo) : 'por ' + un(v.u)}</small></div>
+    <div class="card kpi" style="background:#F7F8FA"><span>Dónde está</span><b style="font-size:22px">${esc(v.ubic)}</b><small>${pres.length ? 'se compra por ' + esc(pres.map(p => p[0]).join(', ')) : '&nbsp;'}</small></div>
+  </div>
+  ${mv.length ? `<div><b>Últimos movimientos</b><div class="list">${mv.map(movRow).join('')}</div></div>` : ''}
+  <div class="grid3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="btn b-az big" style="padding:0 10px" data-act="newmov" data-t="SALIDA" data-id="${v.id}">${ic('down')}Salida</button><button class="btn b-ve big" style="padding:0 10px" data-act="newmov" data-t="ENTRADA" data-id="${v.id}">${ic('up')}Entrada</button><button class="btn b-ol big" style="padding:0 10px" data-act="newmov" data-t="AJUSTE" data-id="${v.id}">Ajuste</button></div>`;
+}
+
+/* ---------- movimientos ---------- */
+const MOTIVOS = { SALIDA: ['Venta mostrador', 'Venta a obra', 'Domicilio', 'Producto dañado', 'Otro'], ENTRADA: ['Compra a proveedor', 'Devolución de cliente', 'Traslado', 'Otro'], AJUSTE: ['Corrección de conteo', 'Producto dañado', 'Pérdida', 'Otro'] };
+function newMov(tipo, vid) { S.mov = { tipo, vid: vid || null, qty: 1, pres: -1, motivo: MOTIVOS[tipo][0], obs: '', q: '', dir: -1 }; S.dlg = null; go('mov'); }
+function vMov() {
+  if (!S.mov) {
+    return `<div class="row"><h1 class="grow">Movimientos</h1></div>
+    <div class="grid3"><button class="act" style="background:var(--az)" data-act="newmov" data-t="SALIDA"><i>${ic('down', 26, 2.4)}</i>Registrar salida</button><button class="act" style="background:var(--ve)" data-act="newmov" data-t="ENTRADA"><i>${ic('up', 26, 2.4)}</i>Registrar entrada</button><button class="act" style="background:#fff;color:var(--az);border:2px solid #C9D6E6" data-act="newmov" data-t="AJUSTE"><i style="background:var(--az2)">${ic('swap', 24)}</i>Hacer un ajuste</button></div>
+    <section class="card"><h2 style="padding-bottom:6px">Historial</h2><div class="list">${allMovs().slice(0, 40).map(movRow).join('')}</div></section>`;
+  }
+  const M = S.mov, T = M.tipo, perm = can(T);
+  const head = `<div class="row"><button class="back" data-act="cancelmov">${ic('left')}Volver</button><h1 class="grow">Registrar ${T === 'SALIDA' ? 'salida' : T === 'ENTRADA' ? 'entrada' : 'ajuste'}</h1>
+    <div class="seg" role="group" aria-label="Tipo de movimiento">${['SALIDA', 'ENTRADA', 'AJUSTE'].map(t => `<button class="${T === t ? 'on' : ''}" data-act="settipo" data-t="${t}">${t === 'SALIDA' ? 'Salida' : t === 'ENTRADA' ? 'Entrada' : 'Ajuste'}</button>`).join('')}</div></div>`;
+  if (!perm) return head + `<div class="card empty" style="font-size:17px">Tu usuario (<b>${esc(S.user.rol)}</b>) no puede registrar ${T === 'SALIDA' ? 'salidas' : T === 'ENTRADA' ? 'entradas' : 'ajustes'}.<br>Pídele a un supervisor, o toca tu nombre para cambiar de usuario.</div>`;
+  if (!M.vid) {
+    const res = search(M.q, VARS, 30);
+    return head + `<div class="sub" style="font-size:16px"><b style="color:var(--ink)">Paso 1 de 2:</b> ¿Qué producto es? Búscalo o escanéalo.</div>${searchBox('qmov', 'Escribe el nombre o el código', M.q)}
+    <section class="card" style="padding:6px 18px"><div class="list">${res.map(v => `<button class="li" data-act="pickmov" data-id="${v.id}"><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${esc(v.marca)} · ${esc(v.ubic)}</span></span><b style="white-space:nowrap">${nf(stock(v))} ${un(v.u)}</b></button>`).join('') || '<div class="empty">No encontramos ese producto.</div>'}</div></section>`;
+  }
+  const v = VBYID[M.vid], s = stock(v), pres = PRES[v.id] || [], fac = M.pres >= 0 ? pres[M.pres][1] : 1;
+  const tot = Math.round(M.qty * fac * 100) / 100, sign = T === 'SALIDA' ? -1 : T === 'ENTRADA' ? 1 : M.dir;
+  const after = Math.round((s + sign * tot) * 100) / 100;
+  let warn = '', ok = M.qty > 0;
+  if (after < 0) { ok = false; warn = `<span class="pill p-ro" style="font-size:15px;padding:8px 12px">No alcanza: solo hay ${nf(s)} ${un(v.u)}</span>`; }
+  else if (after <= v.min) warn = `<span class="pill p-am" style="font-size:15px;padding:8px 12px">Quedará bajo el mínimo (${nf(v.min)})</span>`;
+  const steps = fac > 1 ? [1, 2, 5, 10] : (v.u === 'UND' && v.precio < 1000 ? [10, 50, 100, 500] : [1, 5, 10, 50]);
+  const unLbl = M.pres >= 0 ? pres[M.pres][0].replace(/^(Caja|Bolsa|Rollo|Paquete|Pack|Docena|Libra)/, m => m.toLowerCase()) : un(v.u);
+  return head + `<div class="movgrid">
+    <section class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="sub" style="font-weight:600">Producto</div><h2 style="font-size:20px">${esc(v.nombre)}</h2><div class="sub">${esc(v.marca)} · ${esc(v.sku)}</div>
+      <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="card kpi" style="background:#F7F8FA;padding:10px 12px"><span>Disponible</span><b style="font-size:20px">${nf(s)} ${un(v.u)}</b></div><div class="card kpi" style="background:#F7F8FA;padding:10px 12px"><span>Dónde está</span><b style="font-size:18px">${esc(v.ubic)}</b></div></div>
+      <button class="btn b-ol" data-act="changeprod">Cambiar producto</button></section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row"><b class="grow" style="font-size:17px">${T === 'AJUSTE' ? '¿Sumar o restar?' : '¿Cuánto ' + (T === 'SALIDA' ? 'sale' : 'entra') + '?'}</b>
+        ${T === 'AJUSTE' ? `<div class="seg"><button class="${M.dir < 0 ? 'on' : ''}" data-act="dir" data-d="-1">Restar</button><button class="${M.dir > 0 ? 'on' : ''}" data-act="dir" data-d="1">Sumar</button></div>` : ''}
+        ${pres.length ? `<div class="seg"><button class="${M.pres < 0 ? 'on' : ''}" data-act="pres" data-p="-1">${un(v.u)}</button>${pres.map((p, i) => `<button class="${M.pres === i ? 'on' : ''}" data-act="pres" data-p="${i}">${esc(p[0])}</button>`).join('')}</div>` : ''}</div>
+      <div class="stepper"><button class="b-ol btn" data-act="qty" data-d="-1" aria-label="Uno menos">−</button><div class="qty"><input id="qtyin" data-in="qtyin" inputmode="decimal" value="${M.qty}" aria-label="Cantidad"><span style="font-size:18px;font-weight:600;color:var(--mu);padding-right:16px;white-space:nowrap">${esc(unLbl)}</span></div><button class="b-az btn" data-act="qty" data-d="1" aria-label="Uno más">+</button></div>
+      <div class="row" style="flex-wrap:nowrap">${steps.map(n => `<button class="chip grow" style="border-radius:12px" data-act="qty" data-d="${n}">+${n}</button>`).join('')}</div>
+      ${fac > 1 ? `<div class="note">${nf(M.qty)} × ${nf(fac)} = <b>${nf(tot)} ${un(v.u)}</b></div>` : ''}
+      <b>Motivo</b><div class="row" style="gap:8px">${MOTIVOS[T].map(m => `<button class="chip ${M.motivo === m ? 'on' : ''}" data-act="motivo" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      <label class="field">Observación (opcional)<input id="obs" data-in="obs" value="${esc(M.obs)}" placeholder="Ej.: nombre del cliente u obra"></label>
+    </section></div>
+  <div class="sum"><div><div class="note" style="font-weight:600">Ahora</div><b style="font-size:22px">${nf(s)}</b></div><span style="color:var(--mu)">→</span><div><div class="note" style="font-weight:600">Quedarán</div><b style="font-size:22px;color:${after < 0 ? 'var(--rod)' : after <= v.min ? 'var(--amd)' : 'var(--ved)'}">${nf(after)} ${un(v.u)}</b></div>${warn}<div class="grow"></div>
+    <button class="btn big ${T === 'ENTRADA' ? 'b-ve' : 'b-az'}" data-act="savemov" ${ok ? '' : 'disabled'}>${ok ? ic('check', 24, 2.6) + 'Confirmar ' + (T === 'SALIDA' ? 'salida' : T === 'ENTRADA' ? 'entrada' : 'ajuste') + ' de ' + nf(tot) + ' ' + un(v.u) : 'Revisa la cantidad'}</button></div>`;
+}
+function saveMov() {
+  const M = S.mov, v = VBYID[M.vid], pres = PRES[v.id] || [], fac = M.pres >= 0 ? pres[M.pres][1] : 1, tot = Math.round(M.qty * fac * 100) / 100;
+  const tipo = M.tipo === 'AJUSTE' ? (M.dir > 0 ? 'AJUSTE_POSITIVO' : 'AJUSTE_NEGATIVO') : M.tipo;
+  if (!(tot > 0) || (SIGN[tipo] < 0 && tot > stock(v))) return;
+  P.movs.push({ t: nowStr(), tipo, vid: v.id, q: tot, who: S.user.n, motivo: M.motivo + (M.obs ? ' · ' + M.obs : '') }); saveP();
+  S.mov = null; S.view = 'inicio';
+  toast(`${tipo === 'SALIDA' ? 'Salida' : tipo === 'ENTRADA' ? 'Entrada' : 'Ajuste'} registrada: ${nf(tot)} ${un(v.u)} de ${v.nombre}. Quedan ${nf(stock(v))}.`, true);
+}
+
+/* ---------- escáner ---------- */
+function vScan() {
+  const sc = S.scan;
+  if (sc.found) { const v = VBYID[sc.found], s = stock(v);
+    return `<div class="row"><span style="width:52px;height:52px;border-radius:14px;background:var(--ve2);color:var(--ved);display:grid;place-items:center">${ic('check', 30, 2.6)}</span><div class="grow"><h2 style="font-size:21px">${esc(v.nombre)}</h2><div class="sub">${esc(v.marca)} · código ${esc(v.ean)}</div></div></div>
+    <div class="grid3" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div class="card kpi" style="background:#F7F8FA;padding:10px 12px"><span>Disponible</span><b style="font-size:20px">${nf(s)} ${un(v.u)}</b></div><div class="card kpi" style="background:#F7F8FA;padding:10px 12px"><span>Precio</span><b style="font-size:20px">${money(v.precio)}</b></div><div class="card kpi" style="background:#F7F8FA;padding:10px 12px"><span>Dónde</span><b style="font-size:18px">${esc(v.ubic)}</b></div></div>
+    <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="btn b-az big" data-act="newmov" data-t="SALIDA" data-id="${v.id}">${ic('down')}Registrar salida</button><button class="btn b-ve big" data-act="newmov" data-t="ENTRADA" data-id="${v.id}">${ic('up')}Registrar entrada</button></div>
+    <div class="row"><button class="btn b-ol grow" data-act="ficha" data-id="${v.id}">Ver ficha</button><button class="btn b-gr grow" data-act="scan">Escanear otro</button></div>`; }
+  const live = sc.live;
+  return `<div class="row"><h2 class="grow" style="font-size:22px">Escanear código</h2>${live && CAM.torch ? `<button class="btn ${CAM.light ? 'b-az' : 'b-ol'}" style="height:46px" data-act="torch">Linterna</button>` : ''}<button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  ${live ? `<div class="cambox" id="camslot"><div class="camframe"></div><div class="camline"></div><div class="camtip">${CAM.ready ? 'Apunta al código de barras' : 'Abriendo la cámara…'}</div></div>
+  <div class="note" style="text-align:center">Lo leemos solo, no tienes que tocar nada.</div>`
+  : `<button data-act="camera" style="border:3px dashed #8FB2DC;border-radius:22px;background:#F4F8FD;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink)">
+    <span style="width:84px;height:84px;border-radius:22px;background:var(--az);color:#fff;display:grid;place-items:center">${ic('cam', 44, 1.8)}</span>
+    <b style="font-size:21px">${sc.busy ? 'Leyendo el código…' : 'Tomar foto del código de barras'}</b><span class="sub" style="font-size:15px">${sc.camErr ? esc(sc.camErr) : 'Se abre la cámara. Acerca el código y toma la foto.'}</span></button>`}
+  ${sc.err ? `<div class="pill p-ro" style="font-size:15px;padding:10px 14px;white-space:normal">${esc(sc.err)}</div>` : ''}
+  <label class="field">¿No lee? Escribe el número que está debajo de las barras<div class="row" style="flex-wrap:nowrap"><input id="eanin" data-in="eanin" inputmode="numeric" value="${esc(sc.code || '')}" placeholder="Ej.: 7700070018396" style="flex:1"><button class="btn b-az" data-act="eanok">Buscar</button></div></label>
+  ${live ? '<button class="btn b-ghost" data-act="camera">Prefiero tomar una foto</button>' : ''}`;
+}
+/* ---------- cámara en vivo ---------- */
+const CAM = { stream: null, video: null, timer: null, ready: false, torch: false, light: false, last: '', det: null, zx: null };
+async function startCam() {
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { S.scan = { camErr: 'Este navegador no deja usar la cámara en vivo. Toma una foto del código.' }; render(); return; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    if (S.dlg !== 'scan' || !S.scan || !S.scan.live) { st.getTracks().forEach(t => t.stop()); return; }
+    CAM.stream = st; CAM.video = document.createElement('video'); CAM.video.setAttribute('playsinline', ''); CAM.video.muted = true; CAM.video.srcObject = st;
+    const tr = st.getVideoTracks()[0]; try { CAM.torch = !!(tr.getCapabilities && tr.getCapabilities().torch); } catch (e) { CAM.torch = false; }
+    CAM.ready = true; CAM.last = ''; render(); loop();
+  } catch (e) { S.scan = { camErr: 'No pudimos abrir la cámara (revisa el permiso). Puedes tomar una foto del código.' }; render(); }
+}
+function stopCam() { clearTimeout(CAM.timer); if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; CAM.video = null; CAM.ready = false; CAM.torch = false; CAM.light = false; }
+function attachCam() { const slot = $('#camslot'); if (slot && CAM.video && CAM.video.parentNode !== slot) { slot.prepend(CAM.video); CAM.video.play().catch(() => {}); } }
+async function loop() {
+  if (!CAM.stream) return;
+  const v = CAM.video;
+  if (v && v.videoWidth) {
+    const cw = v.videoWidth * 0.8, ch = v.videoHeight * 0.45, sc = Math.min(1, 960 / cw), cv = loop.cv || (loop.cv = document.createElement('canvas'));
+    cv.width = Math.round(cw * sc); cv.height = Math.round(ch * sc);
+    cv.getContext('2d', { willReadFrequently: true }).drawImage(v, (v.videoWidth - cw) / 2, (v.videoHeight - ch) / 2, cw, ch, 0, 0, cv.width, cv.height);
+    let code = null;
+    try {
+      if ('BarcodeDetector' in window) { CAM.det ||= new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a'] }); const r = await CAM.det.detect(cv); if (r[0]) code = r[0].rawValue; }
+      else { if (!CAM.zx) { await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.23.0/umd/index.min.js'); const Z = window.ZXing, h = new Map(); h.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.UPC_A]); CAM.zx = new Z.MultiFormatReader(); CAM.zx.setHints(h); }
+        try { code = CAM.zx.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText(); } catch (e) {} }
+    } catch (e) {}
+    if (code && code !== CAM.last) {
+      CAM.last = code;
+      const hit = VARS.find(x => x.ean === code);
+      if (hit) { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} stopCam(); foundCode(code); return; }
+      S.scan.err = 'Leímos el código ' + code + ', pero no está en el inventario.'; render();
+    }
+  }
+  CAM.timer = setTimeout(loop, 180);
+}
+async function decodeImage(file) {
+  const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); });
+  const sc = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a'] }).detect(cv); if (r[0]) return r[0].rawValue; } catch (e) {} }
+  await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.23.0/umd/index.min.js');
+  const Z = window.ZXing, hints = new Map();
+  hints.set(Z.DecodeHintType.TRY_HARDER, true); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.UPC_A]);
+  const rd = new Z.MultiFormatReader(); rd.setHints(hints);
+  for (const rot of [0, 90]) {
+    let c = cv; if (rot) { c = document.createElement('canvas'); c.width = cv.height; c.height = cv.width; const x = c.getContext('2d'); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(cv, 0, 0); }
+    try { return rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText(); } catch (e) {}
+  }
+  return null;
+}
+function foundCode(code) {
+  const v = VARS.find(x => x.ean === String(code).trim());
+  if (v && S.view === 'mov' && S.mov && !S.mov.vid) { S.mov.vid = v.id; S.mov.qty = 1; S.mov.pres = -1; S.dlg = null; }
+  else if (v) { S.scan = { found: v.id }; } else { S.scan = { err: code ? 'No encontramos el código ' + code + ' en el inventario.' : 'No pudimos leer el código. Prueba con más luz, más cerca, o escribe el número.', code }; }
+  render();
+}
+const loaded = {};
+function loadScript(src) { return loaded[src] ||= new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; ko(new Error('No se pudo cargar ' + src)); }; document.head.appendChild(s); }); }
+
+/* ---------- conteo ---------- */
+function vConteo() {
+  if (!can('conteo')) return `<h1>Conteo físico</h1><div class="card empty">Tu usuario (${esc(S.user.rol)}) no hace conteos.</div>`;
+  const C = S.conteo;
+  if (!C) {
+    const subs = Object.values(CAT).filter(c => c.p).map(c => ({ c, n: VARS.filter(v => v.sub === c.id).length })).filter(x => x.n);
+    return `<h1>Conteo físico</h1><div class="sub" style="font-size:16px">Elige qué vas a contar. Puedes hacerlo por partes: una sección a la vez.</div>
+    ${Object.values(CAT).filter(c => !c.p).map(t => { const ss = subs.filter(x => x.c.p === t.id); return ss.length ? `<section class="card"><h2 style="padding-bottom:10px">${esc(t.n)}</h2><div class="row" style="gap:8px">${ss.map(x => `<button class="chip" data-act="startconteo" data-c="${x.c.id}">${esc(x.c.n)} · ${x.n}</button>`).join('')}</div></section>` : ''; }).join('')}`;
+  }
+  const rows = VARS.filter(v => v.sub === C.sub).sort((a, b) => a.ubic.localeCompare(b.ubic));
+  const done = rows.filter(v => C.c[v.id] !== undefined && C.c[v.id] !== ''), dif = done.filter(v => Number(C.c[v.id]) !== stock(v));
+  if (C.review) {
+    return `<div class="row"><button class="back" data-act="noreview">${ic('left')}Seguir contando</button><h1 class="grow">Revisa las diferencias</h1></div>
+    <section class="card">${dif.length ? `<table><thead><tr><th>Producto</th><th class="num">Sistema</th><th class="num">Contado</th><th class="num">Ajuste</th></tr></thead><tbody>${dif.map(v => { const d = Math.round((Number(C.c[v.id]) - stock(v)) * 100) / 100; return `<tr><td>${esc(v.nombre)}</td><td class="num">${nf(stock(v))}</td><td class="num">${nf(C.c[v.id])}</td><td class="num"><span class="pill ${d < 0 ? 'p-ro' : 'p-az'}">${d > 0 ? '+' : '−'}${nf(Math.abs(d))} ${un(v.u)}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Todo lo contado coincide con el sistema.</div>'}</section>
+    <div class="sum"><div class="grow">Se ${dif.length === 1 ? 'guardará 1 ajuste' : 'guardarán ' + dif.length + ' ajustes'} con tu nombre y la hora. ${done.length} de ${rows.length} referencias contadas.</div><button class="btn big b-az" data-act="saveconteo">${ic('check', 24, 2.6)}Terminar conteo</button></div>`;
+  }
+  return `<div class="row"><button class="back" data-act="endconteo">${ic('left')}Salir</button><div class="grow"><h1>Conteo: ${esc(CAT[C.sub].n)}</h1><div class="sub">Escribe cuánto hay en el estante. El stock no cambia hasta que termines.</div></div></div>
+  <div class="row"><div class="grow"><div class="bar" style="height:12px"><i style="width:${Math.round(done.length / rows.length * 100)}%;background:var(--ve)"></i></div></div><b>${done.length} de ${rows.length}</b><span class="pill p-am">${dif.length} con diferencia</span></div>
+  <section class="card" style="padding:4px 18px"><div class="list">${rows.map(v => { const val = C.c[v.id], has = val !== undefined && val !== '', d = has ? Math.round((Number(val) - stock(v)) * 100) / 100 : null;
+    return `<div class="li" style="flex-wrap:wrap"><span class="grow" style="flex-basis:220px"><span class="t">${esc(v.nombre)}</span><span class="s">${esc(v.ubic)} · sistema: ${nf(stock(v))} ${un(v.u)}</span></span><input class="cinput" id="c${v.id}" data-in="cnt" data-id="${v.id}" inputmode="decimal" value="${has ? esc(val) : ''}" placeholder="—" aria-label="Cantidad contada de ${esc(v.nombre)}"><span style="width:110px;text-align:right">${!has ? '<span class="note">pendiente</span>' : d === 0 ? '<span class="pill p-ok">Coincide</span>' : `<span class="pill ${d < 0 ? 'p-ro' : 'p-az'}">${d > 0 ? '+' : '−'}${nf(Math.abs(d))}</span>`}</span></div>`; }).join('')}</div></section>
+  <div class="sum"><div class="grow note" style="font-size:15px">Puedes dejar en blanco lo que no cuentes hoy.</div><button class="btn big b-az" data-act="review" ${done.length ? '' : 'disabled'}>Revisar y terminar</button></div>`;
+}
+
+/* ---------- reportes ---------- */
+function vReportes() {
+  if (!can('reportes')) return `<h1>Reportes</h1><div class="card empty">Tu usuario (${esc(S.user.rol)}) no ve reportes ni costos.</div>`;
+  let vc = 0, vp = 0; const byTop = {};
+  for (const v of VARS) { const s = Math.max(0, stock(v)); vc += s * v.costo; vp += s * v.precio; byTop[v.top] = (byTop[v.top] || 0) + s * v.costo; }
+  const al = alertas(), arr = Object.entries(byTop).sort((a, b) => b[1] - a[1]), mx = arr[0] ? arr[0][1] : 1;
+  return `<div class="row"><h1 class="grow">Reportes</h1><button class="btn b-ol" data-act="export" data-k="existencias">${ic('dl', 20)}Existencias en Excel</button><button class="btn b-ol" data-act="export" data-k="alertas">${ic('dl', 20)}Pedido / alertas</button></div>
+  <div class="grid4"><div class="card kpi"><span>Inventario a costo</span><b>${moneyM(vc)}</b><small>lo que costó lo que hay</small></div><div class="card kpi"><span>A precio de venta</span><b>${moneyM(vp)}</b><small>si se vende todo</small></div><div class="card kpi"><span>Referencias</span><b>${VARS.length.toLocaleString('es-CO')}</b><small>${Object.keys(byTop).length} categorías</small></div><div class="card kpi" style="border-top:4px solid var(--am)"><span style="color:var(--amd);font-weight:600">En alerta</span><b>${al.length}</b><small>${al.filter(x => x.s <= 0).length} agotadas</small></div></div>
+  <div class="grid2"><section class="card"><h2>Dónde está la plata del inventario</h2><div class="sub" style="padding-bottom:10px">Valor a costo por categoría</div>${arr.map(([k, val]) => `<div style="display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 84px;gap:10px;align-items:center;padding:6px 0"><span style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(CAT[k]?.n || 'Otros')}</span><div class="bar"><i style="width:${Math.max(1.5, val / mx * 100)}%"></i></div><b class="num" style="font-size:14px">${moneyM(val)}</b></div>`).join('')}</section>
+  <section class="card"><h2 style="padding-bottom:6px">Lo más urgente</h2><div class="list">${al.slice(0, 9).map(x => `<button class="li" data-act="ficha" data-id="${x.v.id}"><span class="grow"><span class="t">${esc(x.v.nombre)}</span><span class="s">Quedan ${nf(x.s)} · mínimo ${nf(x.v.min)}</span></span>${pillEst(x.s <= 0 ? 'Agotado' : 'Bajo mínimo')}</button>`).join('')}</div></section></div>
+  ${S.rep ? `<div class="card" style="background:var(--ve2);color:var(--ved);font-weight:600">${esc(S.rep)}</div>` : ''}`;
+}
+async function exportar(k) {
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const rows = (k === 'alertas' ? alertas().map(x => x.v) : VARS).map(v => ({ SKU: v.sku, 'Código de barras': v.ean, Producto: v.nombre, Marca: v.marca, Categoría: CAT[v.top]?.n, Unidad: v.u, Existencias: stock(v), Mínimo: v.min, Estado: estado(v), Costo: v.costo, 'Precio venta': v.precio, Ubicación: v.ubic }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), k === 'alertas' ? 'Por pedir' : 'Existencias');
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), name = (k === 'alertas' ? 'por_pedir_' : 'existencias_') + todayStr() + '.xlsx';
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  try { const dl = window.claude && await window.claude.use('downloads'); if (dl) { await dl.save({ filename: name, data: blob }); S.rep = 'Archivo listo: ' + name; render(); return; } } catch (e) { S.rep = 'La descarga no se completó.'; render(); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); S.rep = 'Archivo listo: ' + name; render();
+}
+
+/* ---------- pedido ---------- */
+function sugerido(v) { const s = stock(v), need = Math.max(1, v.min * 2 - s), pr = (PRES[v.id] || [])[0]; return pr ? { n: Math.max(1, Math.ceil(need / pr[1])), f: pr[1], lbl: pr[0] } : { n: Math.ceil(need), f: 1, lbl: un(v.u) }; }
+function vPedido() {
+  if (!can('pedido')) return `<h1>Pedido sugerido</h1><div class="card empty">Tu usuario (${esc(S.user.rol)}) no arma pedidos. Toca tu nombre para cambiar de usuario.</div>`;
+  const al = alertas(), byProv = {};
+  al.forEach(x => (byProv[x.v.marca] ||= []).push(x));
+  const provs = Object.entries(byProv).sort((a, b) => b[1].length - a[1].length);
+  if (!provs.length) return `<h1>Pedido sugerido</h1><div class="card empty">No hay nada por pedir: todo está por encima del mínimo.</div>`;
+  const Pd = S.pedido ||= { prov: provs[0][0], q: {}, off: {} };
+  if (!byProv[Pd.prov]) Pd.prov = provs[0][0];
+  const items = byProv[Pd.prov]; let total = 0; const lines = [];
+  const rows = items.map(({ v, s }) => { const sg = sugerido(v), n = Pd.q[v.id] ?? sg.n, on = !Pd.off[v.id], val = n * sg.f * v.costo; if (on) { total += val; lines.push('• ' + v.nombre + ': ' + n + ' ' + (sg.f > 1 ? sg.lbl.replace(/ x.*/, '').toLowerCase() + (n > 1 ? 's' : '') + ' (' + sg.lbl.replace(/^[^x]*x/, 'x') + ')' : sg.lbl)); }
+    return `<div class="li" style="flex-wrap:wrap;${on ? '' : 'opacity:.5'}"><button data-act="ptog" data-id="${v.id}" role="checkbox" aria-checked="${on}" aria-label="Incluir ${esc(v.nombre)}" style="width:40px;height:40px;border-radius:10px;flex:none;font-weight:700;font-size:18px;${on ? 'border:0;background:var(--az);color:#fff' : 'border:2px solid #C9D6E6;background:#fff;color:#fff'}">✓</button><span class="grow" style="flex-basis:220px"><span class="t">${esc(v.nombre)}</span><span class="s" style="font-weight:600;color:${s <= 0 ? 'var(--rod)' : 'var(--amd)'}">${s <= 0 ? 'Agotado' : 'Quedan ' + nf(s) + ' ' + un(v.u)} · mínimo ${nf(v.min)}</span></span>
+      <span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn b-ol" style="width:48px;padding:0;font-size:22px" data-act="pq" data-id="${v.id}" data-d="-1" aria-label="Menos">−</button><span style="min-width:96px;text-align:center;line-height:1.15"><b style="font-size:19px;display:block">${n}</b><small class="note">${esc(sg.f > 1 ? sg.lbl : sg.lbl)}</small></span><button class="btn b-az" style="width:48px;padding:0;font-size:22px" data-act="pq" data-id="${v.id}" data-d="1" aria-label="Más">+</button></span><b style="width:120px;text-align:right">${money(val)}</b></div>`; }).join('');
+  const msg = `Hola, buenas. Le escribe ${S.user.n} de ${D.negocio}.\nQuisiera hacer este pedido de ${Pd.prov}:\n\n${lines.join('\n')}\n\nQuedo atento a la confirmación y la fecha de entrega. ¡Gracias!`;
+  S.waMsg = msg; S.waLink = 'https://wa.me/' + (P.wa || '') + '?text=' + encodeURIComponent(msg);
+  return `<div class="row"><div class="grow"><h1>Pedido sugerido</h1><div class="sub">Lo armamos con lo agotado y lo que está bajo el mínimo. Revisa y envía.</div></div></div>
+  ${Pd.sent ? `<div class="card" style="background:var(--ve2);color:var(--ved);font-weight:600">✓ Abrimos WhatsApp con el pedido de ${esc(Pd.prov)}. Cuando llegue la mercancía, regístrala como entrada.</div>` : ''}
+  <div class="chips">${provs.map(([p, it]) => `<button class="chip ${p === Pd.prov ? 'on' : ''}" data-act="prov" data-p="${esc(p)}">${esc(p)} · ${it.length}</button>`).join('')}</div>
+  <section class="card" style="padding:4px 18px"><div class="list">${rows}</div></section>
+  <div class="sum"><div class="grow"><div class="note" style="font-weight:600">${lines.length} de ${items.length} productos para ${esc(Pd.prov)} · valor aproximado a costo</div><b style="font-size:24px">${money(total)}</b></div>
+    <button class="btn big b-wa" data-act="wapreview" ${lines.length ? '' : 'disabled'}>${ic('chat', 24)}Enviar por WhatsApp</button></div>
+`;
+}
+
+/* ---------- importar ---------- */
+const SYN = { sku: ['cod', 'codigo', 'sku', 'ref', 'referencia', 'item', 'codigo interno'], ean: ['cod barras', 'codigo de barras', 'barras', 'ean', 'upc', 'barcode'], nombre: ['descripcion', 'nombre', 'producto', 'articulo', 'detalle'], marca: ['marca', 'fabricante'], cat: ['linea', 'categoria', 'grupo', 'familia', 'seccion'], u: ['u/m', 'um', 'unidad', 'und', 'medida', 'unidad de medida'], q: ['cant', 'cantidad', 'existencia', 'existencias', 'stock', 'saldo', 'inventario'], min: ['min', 'minimo', 'stock minimo', 'stock min'], costo: ['costo', 'costo unit', 'costo unitario', 'precio compra'], precio: ['p. venta', 'p venta', 'precio', 'precio venta', 'pvp', 'precio de venta'], ubic: ['ubic', 'ubicacion', 'estante', 'pasillo', 'bodega'] };
+const FIELD = { sku: 'Código interno (SKU)', ean: 'Código de barras', nombre: 'Nombre del producto', marca: 'Marca', cat: 'Categoría', u: 'Unidad de medida', q: 'Cantidad actual', min: 'Stock mínimo', costo: 'Costo', precio: 'Precio de venta', ubic: 'Ubicación', '': 'No usar esta columna' };
+function autoMap(h) { const k = norm(h).replace(/[.:#]/g, ' ').replace(/\s+/g, ' ').trim(); let best = ''; for (const [f, ws] of Object.entries(SYN)) for (const w of ws) { const ww = norm(w).replace(/[.:#]/g, ' ').trim(); if (k === ww) return f; if (!best && (k.startsWith(ww + ' ') || k === ww.split(' ')[0])) best = f; } return best; }
+function sampleSheet() {
+  const pick = VARS.length ? VARS.filter((v, i) => i % 6 === 0).slice(0, 400) : D.vars.filter((v, i) => i % 6 === 0).slice(0, 400).map(v => ({ sku: v[2], ean: v[3], nombre: PROD[v[1]].n + (v[4] !== 'Estándar' ? ' ' + v[4] : ''), marca: PROD[v[1]].m, sub: PROD[v[1]].c, u: v[5], s0: v[8], min: v[9], costo: v[6], precio: v[7], ubic: v[10] }));
+  const rows = pick.map((v, i) => [v.sku, v.ean, i % 5 < 2 ? v.nombre.toUpperCase() : v.nombre, v.marca, CAT[v.sub]?.n || '', i % 10 < 3 ? v.u.toLowerCase() : v.u, v.s0 !== undefined ? (VARS.length ? stock(v) : v.s0) : 0, v.min, v.costo, v.precio, v.ubic]);
+  return { name: 'INVENTARIO NOV.xlsx (ejemplo)', head: ['Cód.', 'Cod Barras', 'Descripción', 'Marca', 'Línea', 'U/M', 'Cant.', 'Mín.', 'Costo Unit', 'P. Venta', 'Ubic.'], rows };
+}
+async function readFile(f) {
+  S.imp = { busy: true, step: 1 }; render();
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }).filter(r => r.some(c => String(c).trim() !== ''));
+    if (aoa.length < 2) throw new Error('vacío');
+    setSheet({ name: f.name, head: aoa[0].map(String), rows: aoa.slice(1) });
+  } catch (e) { S.imp = { step: 1, err: 'No pudimos leer ese archivo. Revisa que sea un Excel o CSV con una fila de títulos arriba.' }; render(); }
+}
+function setSheet(sh) { S.imp = { step: 2, sh, map: sh.head.map(autoMap), fix: [true, true, true] }; render(); }
+function impRows() {
+  const I = S.imp, col = f => I.map.indexOf(f), get = (r, f) => col(f) >= 0 ? String(r[col(f)] ?? '').trim() : '';
+  const num = s => { s = String(s).replace(/[$\s]/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(',', '.'); const n = parseFloat(s); return isNaN(n) ? 0 : n; };
+  return I.sh.rows.map(r => ({ sku: get(r, 'sku'), ean: get(r, 'ean'), nombre: get(r, 'nombre'), marca: get(r, 'marca') || 'Sin marca', cat: get(r, 'cat'), u: get(r, 'u') || 'UND', q: num(get(r, 'q')), min: num(get(r, 'min')), costo: num(get(r, 'costo')), precio: num(get(r, 'precio')), ubic: get(r, 'ubic') || '—' })).filter(x => x.nombre || x.sku);
+}
+function vImportar() {
+  if (!can('importar')) return `<h1>Importar Excel</h1><div class="card empty">Tu usuario (${esc(S.user.rol)}) no puede cargar productos.</div>`;
+  const I = S.imp || { step: 1 };
+  const step = (n, t) => `<div style="height:60px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 16px;${I.step > n || I.done ? 'background:var(--ve2);color:var(--ved)' : I.step === n ? 'background:var(--az);color:#fff' : 'background:#fff;color:var(--mu)'}"><span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;${I.step > n || I.done ? 'background:var(--ve);color:#fff' : I.step === n ? 'background:#fff;color:var(--az)' : 'border:2px solid #C9D6E6'}">${I.step > n || I.done ? '✓' : n}</span><b>${t}</b></div>`;
+  let body = '';
+  if (I.step === 1) body = `<div class="grid2" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+    <button data-act="pickfile" style="border:3px dashed #8FB2DC;border-radius:22px;background:#fff;padding:36px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--ink)"><span style="width:96px;height:96px;border-radius:24px;background:var(--ve2);color:var(--ve);display:grid;place-items:center">${ic('file', 52, 1.8)}</span><b style="font-size:24px">${I.busy ? 'Leyendo tu archivo…' : 'Toca aquí para elegir tu archivo'}</b><span class="sub" style="font-size:16px;max-width:460px">Sirve el Excel que ya usas (.xlsx, .xls), CSV o texto. Puede venir de la tablet, del correo o de Drive.</span><span class="btn b-az big">${ic('up', 24, 2.4)}Elegir archivo</span></button>
+    <div style="display:flex;flex-direction:column;gap:14px"><section class="card" style="display:flex;flex-direction:column;gap:10px"><b>No te preocupes por el formato</b><span class="sub" style="font-size:15px">Tus columnas pueden llamarse como quieras ("Cód.", "Cant.", "Descripción"…). Antes de guardar te mostramos todo.</span></section>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px"><b>¿Quieres probar ya?</b><span class="sub" style="font-size:15px">Usa un Excel de ejemplo con 400 productos y nombres de columnas desordenados.</span><button class="btn b-ol" data-act="sample">Usar archivo de ejemplo</button></section></div></div>
+    ${I.err ? `<div class="card" style="background:var(--ro2);color:var(--rod);font-weight:600">${esc(I.err)}</div>` : ''}`;
+  if (I.step === 2) { const ok = I.map.filter(Boolean).length, need = I.map.includes('nombre') || I.map.includes('sku');
+    body = `<div class="card row"><span style="color:var(--ve)">${ic('file', 26)}</span><b>${esc(I.sh.name)}</b><span class="sub">${I.sh.rows.length} filas</span><span class="grow"></span><span class="pill p-ok" style="font-size:14px;padding:8px 12px">Reconocimos ${ok} de ${I.sh.head.length} columnas solas</span></div>
+    <section class="card" style="padding:4px 14px"><table><thead><tr><th>En tu archivo</th><th>Ejemplo</th><th>Se guarda como</th></tr></thead><tbody>${I.sh.head.map((h, i) => `<tr><td><b>${esc(h)}</b></td><td style="color:var(--mu);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(I.sh.rows[0][i])}</td><td><select data-in="map" data-i="${i}" aria-label="Dato para la columna ${esc(h)}" style="height:44px;border-radius:10px;border:1px solid var(--ln);padding:0 8px;font-weight:600;width:100%;max-width:280px;${I.map[i] ? '' : 'color:var(--mu)'}">${Object.entries(FIELD).map(([k, t]) => `<option value="${k}" ${I.map[i] === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></section>
+    <div class="sum"><span class="grow sub" style="font-size:15px">${need ? 'Si alguna no corresponde, tócala y elige otra. Si está bien, continúa.' : 'Falta indicar cuál columna es el nombre o el código del producto.'}</span><button class="btn b-ol" data-act="imp1">Cambiar archivo</button><button class="btn big b-az" data-act="imp3" ${need ? '' : 'disabled'}>Todo bien, continuar →</button></div>`; }
+  if (I.step === 3) { const rs = impRows(), skus = new Set(VARS.map(v => v.sku)), nuevos = rs.filter(r => !skus.has(r.sku)).length, upd = rs.length - nuevos;
+    const lower = rs.filter(r => r.u !== r.u.toUpperCase()).length, upper = rs.filter(r => r.nombre && r.nombre === r.nombre.toUpperCase() && /[A-Z]/.test(r.nombre)).length, zero = rs.filter(r => r.q <= 0).length;
+    const n = I.fix[2] ? rs.length : rs.length - zero, val = rs.reduce((a, r) => a + r.q * r.costo, 0), cats = new Set(rs.map(r => r.cat)).size;
+    if (I.done) body = `<section class="card" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 18px;text-align:center"><span style="width:104px;height:104px;border-radius:50%;background:var(--ve);color:#fff;display:grid;place-items:center">${ic('check', 56, 2.6)}</span><h1>¡Listo! Cargamos ${I.done.n} productos</h1><div class="sub" style="font-size:17px">${I.done.nuevos} nuevos y ${I.done.upd} actualizados. Ya puedes buscarlos, venderlos y contarlos.</div><button class="btn big b-az" data-act="go" data-v="productos">Ver mis productos</button><button class="btn b-ghost" data-act="undoimp" style="color:var(--rod)">Deshacer esta carga</button></section>`;
+    else body = `<div class="grid4"><div class="card kpi" style="border-top:4px solid var(--az)"><span>Productos a cargar</span><b>${n}</b><small>${nuevos} nuevos · ${upd} ya existían</small></div><div class="card kpi"><span>Categorías</span><b>${cats}</b></div><div class="card kpi"><span>Marcas</span><b>${new Set(rs.map(r => r.marca)).size}</b></div><div class="card kpi"><span>Valor del inventario</span><b>${moneyM(val)}</b><small>a costo</small></div></div>
+    <section class="card"><h2 style="padding-bottom:6px">Lo arreglamos por ti (puedes cambiarlo)</h2><div class="list">${[['Unidades escritas de varias formas', lower + ' filas tenían la unidad en minúscula. Las dejamos todas igual (UND, M, KG…).', 'Corregir', 'Dejar así'], ['Nombres en MAYÚSCULAS', upper + ' productos venían en mayúsculas. Los pasamos a formato normal para que se lean mejor.', 'Corregir', 'Dejar así'], ['Productos con cantidad 0', zero + ' productos no tienen existencias. Se cargan como agotados para que no se te olviden.', 'Cargar', 'No cargar']].map((a, i) => `<div class="li"><span class="grow"><b style="display:block">${a[0]}</b><span class="s">${a[1]}</span></span><button data-act="fix" data-i="${i}" role="switch" aria-checked="${I.fix[i]}" aria-label="${a[0]}" style="width:66px;height:38px;border-radius:999px;border:0;padding:4px;display:flex;flex:none;${I.fix[i] ? 'background:var(--ve);justify-content:flex-end' : 'background:#C9D1DA;justify-content:flex-start'}"><span style="width:30px;height:30px;border-radius:50%;background:#fff"></span></button><b style="width:84px">${I.fix[i] ? a[2] : a[3]}</b></div>`).join('')}</div></section>
+    <div class="sum"><span class="grow sub" style="font-size:15px">Las cantidades entran como saldo con fecha de hoy. Podrás deshacer la carga si algo no cuadra.</span><button class="btn big b-ve" data-act="doimport">${ic('check', 24, 2.6)}Cargar ${n} productos</button></div>`; }
+  return `<div class="row"><h1 class="grow">Cargar productos desde Excel</h1>${P.empty && !VARS.length ? '<span class="pill p-am">Inventario vacío</span>' : ''}</div><div class="grid3">${step(1, 'Elige tu archivo')}${step(2, 'Revisa las columnas')}${step(3, 'Confirma y carga')}</div>${body}`;
+}
+function cap(s) { return s.toLowerCase().replace(/(^|[\s(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }
+function doImport() {
+  const I = S.imp; let rs = impRows(); if (!I.fix[2]) rs = rs.filter(r => r.q > 0);
+  const before = JSON.stringify(P.extra), movsLen = P.movs.length, skus = new Map(VARS.map(v => [v.sku, v])); let nuevos = 0, upd = 0, pid = 900000 + P.extra.length * 10, cid = 90000;
+  const catBy = new Map(Object.values(CAT).filter(c => c.p).map(c => [norm(c.n), c]));
+  for (const r of rs) {
+    const ex = r.sku && skus.get(r.sku);
+    const u = I.fix[0] ? r.u.toUpperCase() : r.u, nombre = I.fix[1] && r.nombre === r.nombre.toUpperCase() ? cap(r.nombre) : r.nombre;
+    if (ex) { upd++; const d = Math.round((r.q - stock(ex)) * 100) / 100; if (d) P.movs.push({ t: nowStr(), tipo: d > 0 ? 'AJUSTE_POSITIVO' : 'AJUSTE_NEGATIVO', vid: ex.id, q: Math.abs(d), who: S.user.n, motivo: 'Importación de Excel' }); continue; }
+    nuevos++;
+    let c = catBy.get(norm(r.cat)); let catObj = null;
+    if (!c) { c = { id: cid++, n: r.cat || 'Sin categoría', p: 0 }; catBy.set(norm(r.cat), c); catObj = c; }
+    const p = { id: pid++, n: nombre || r.sku, m: r.marca, c: c.id }, v = { id: p.id, pid: p.id, sku: r.sku || 'IMP-' + p.id, ean: r.ean, var: 'Estándar', u, costo: r.costo, precio: r.precio, s0: r.q, min: r.min, ubic: r.ubic };
+    P.extra.push({ prod: p, v, cat: catObj });
+  }
+  P.lastImport = { before, movsLen };
+  saveP(); build(); I.done = { n: rs.length, nuevos, upd }; render();
+}
+
+/* ---------- ajustes ---------- */
+function vAjustes() {
+  return `<h1>Ajustes de la demo</h1>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>WhatsApp para los pedidos</h2><span class="sub" style="font-size:15px">Pon tu propio número para que, en la demo, el pedido te llegue a ti. Con código de país, sin + ni espacios: 57 y el celular.</span>
+    <div class="row" style="flex-wrap:nowrap"><input id="wain" data-in="wain" inputmode="numeric" value="${esc(P.wa)}" placeholder="573001234567" style="flex:1;height:52px;border-radius:12px;border:1px solid var(--ln);padding:0 14px;font-size:18px"><button class="btn b-az" data-act="savewa">Guardar</button></div>${P.wa ? `<span class="pill p-ok">Guardado: ${esc(P.wa)}</span>` : ''}</section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Preparar la demo</h2>
+    <div class="row"><span class="grow"><b style="display:block">Reiniciar demo</b><span class="sub">Vuelve a los 2.390 productos y borra lo que se registró en esta tablet.</span></span><button class="btn b-ol" data-act="reset" data-m="full">Reiniciar</button></div>
+    <div class="row"><span class="grow"><b style="display:block">Empezar con el inventario vacío</b><span class="sub">Para mostrar cómo se carga todo desde un Excel.</span></span><button class="btn b-ol" data-act="reset" data-m="empty">Dejar vacío</button></div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:8px"><h2>Usuarios de la demo</h2><span class="sub" style="font-size:15px">Todos entran con el PIN <b>1234</b>. Cada rol ve cosas distintas: prueba entrar como vendedora y como administrador.</span>
+    <div class="list">${D.users.map((u, i) => `<div class="li"><span class="av" style="background:${COLORS[i]}">${esc(u[1].split(' ').map(w => w[0]).slice(0, 2).join(''))}</span><span class="grow"><b>${esc(u[1])}</b></span><span class="pill p-gr">${esc(u[2])}</span></div>`).join('')}</div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Instalar como app</h2>
+    ${INST.standalone ? '<span class="pill p-ok">Ya estás usando la app instalada.</span>' : INST.prompt ? '<div class="row"><span class="grow sub" style="font-size:15px">Queda con su ícono en la pantalla de inicio, a pantalla completa y funciona sin internet.</span><button class="btn b-az" data-act="install">Instalar app</button></div>' : '<span class="sub" style="font-size:15px"><b>Android (Chrome):</b> menú ⋮ → <b>Agregar a pantalla principal</b> o <b>Instalar app</b>.<br><b>iPad / iPhone (Safari):</b> botón Compartir → <b>Agregar a inicio</b>.</span>'}
+  </section>
+  <section class="card"><h2>Pantalla completa</h2><div class="row" style="padding-top:8px"><span class="grow sub" style="font-size:15px">Oculta las barras del navegador mientras presentas.</span><button class="btn b-ol" data-act="full">Pantalla completa</button></div></section>`;
+}
+
+/* ---------- diálogos ---------- */
+function vDlg() {
+  let inner = '';
+  if (S.dlg === 'ficha') inner = vFicha(VBYID[S.sel]);
+  else if (S.dlg === 'scan') inner = vScan();
+  else if (S.dlg === 'mas') inner = `<div class="row"><h2 class="grow">Más opciones</h2><button class="back" data-act="close">${ic('x', 20)}</button></div>${[['conteo', 'count', 'Conteo físico'], ['reportes', 'chart', 'Reportes'], ['importar', 'file', 'Importar Excel'], ['ajustes', 'gear', 'Ajustes de la demo']].map(n => `<button class="btn b-ol big" style="justify-content:flex-start" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}<button class="btn b-gr big" data-act="lock">${ic('lock')}Bloquear / cambiar usuario</button>`;
+  else if (S.dlg === 'wa') { const msg = esc(S.waMsg || ''), link = S.waLink || '';
+    inner = `<h2 style="font-size:22px">Así se enviará el mensaje</h2><span class="sub">Para: ${P.wa ? 'el número ' + esc(P.wa) : 'el contacto que elijas en WhatsApp'}${P.wa ? '' : ' · <button class="btn b-ghost" style="height:auto;padding:0" data-act="go" data-v="ajustes">pon tu número</button>'}</span>
+    <div style="background:#E7F7EC;border-radius:14px;padding:16px;white-space:pre-line;max-height:300px;overflow:auto">${msg}</div>
+    <span class="note">Se abrirá WhatsApp con el mensaje listo. Solo tienes que tocar enviar.</span>
+    <div class="grid2" style="grid-template-columns:1fr 2fr"><button class="btn b-ol big" data-act="close">Volver</button><a class="btn b-wa big" href="${esc(link)}" target="_blank" rel="noopener" data-act="wasent">${ic('chat', 24)}Abrir WhatsApp</a></div>`; }
+  else if (S.dlg && S.dlg.confirm) inner = `<h2 style="font-size:22px">${esc(S.dlg.t)}</h2><div class="sub" style="font-size:16px">${esc(S.dlg.d)}</div><div class="grid2" style="grid-template-columns:1fr 1fr"><button class="btn b-ol big" data-act="close">Cancelar</button><button class="btn b-ro big" data-act="confirmok">${esc(S.dlg.ok)}</button></div>`;
+  return `<div class="veil" data-act="veil"><div class="dlg" role="dialog" aria-modal="true">${inner}</div></div>`;
+}
+
+/* ---------- navegación y eventos ---------- */
+function go(v) { S.view = v; S.dlg = null; S.rep = null; if (v !== 'importar' && S.imp && S.imp.done) S.imp = null; render(); window.scrollTo(0, 0); }
+function login() { const u = D.users[S.pickUser]; S.user = { n: u[1], rol: u[2], ini: u[1].split(' ').map(w => w[0]).slice(0, 2).join(''), color: COLORS[S.pickUser] }; S.pin = ''; S.view = 'inicio'; render(); }
+let idle; function poke() { clearTimeout(idle); idle = setTimeout(() => { if (S.user) { S.user = null; S.view = 'lock'; S.dlg = null; S.pin = ''; render(); } }, 3 * 60 * 1000); }
+
+document.addEventListener('click', async e => {
+  poke();
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = Number(el.dataset.id);
+  if (a === 'veil') { if (e.target === el) { S.dlg = null; render(); } return; }
+  switch (a) {
+    case 'pickuser': S.pickUser = Number(el.dataset.i); S.pin = ''; S.pinErr = false; render(); break;
+    case 'pin': { const k = el.dataset.k; S.pinErr = false; if (k === 'C') S.pin = ''; else if (k === 'B') S.pin = S.pin.slice(0, -1); else if (S.pin.length < 4) S.pin += k;
+      if (S.pin.length === 4) { if (S.pin === '1234') { login(); return; } S.pin = ''; S.pinErr = true; } render(); break; }
+    case 'lock': S.user = null; S.view = 'lock'; S.dlg = null; S.pin = ''; render(); break;
+    case 'go': if (el.dataset.v === 'mov') S.mov = null; if (el.dataset.v === 'productos') { S.q = ''; S.cat = 0; S.alertOnly = false; } go(el.dataset.v); break;
+    case 'mas': S.dlg = 'mas'; render(); break;
+    case 'close': S.dlg = null; render(); break;
+    case 'alertas': S.alertOnly = true; S.cat = 0; S.q = ''; go('productos'); break;
+    case 'cat': S.cat = Number(el.dataset.c); S.alertOnly = false; render(); break;
+    case 'alertonly': S.alertOnly = !S.alertOnly; S.cat = 0; render(); break;
+    case 'ficha': S.sel = id; S.dlg = 'ficha'; render(); break;
+    case 'newmov': newMov(el.dataset.t, id || null); break;
+    case 'settipo': S.mov.tipo = el.dataset.t; S.mov.motivo = MOTIVOS[el.dataset.t][0]; render(); break;
+    case 'pickmov': S.mov.vid = id; S.mov.qty = 1; S.mov.pres = -1; render(); break;
+    case 'changeprod': S.mov.vid = null; render(); break;
+    case 'cancelmov': S.mov = null; go('inicio'); break;
+    case 'qty': S.mov.qty = Math.max(0, Math.round((Number(S.mov.qty) || 0) * 100 + Number(el.dataset.d) * 100) / 100); render(); break;
+    case 'pres': S.mov.pres = Number(el.dataset.p); S.mov.qty = 1; render(); break;
+    case 'dir': S.mov.dir = Number(el.dataset.d); render(); break;
+    case 'motivo': S.mov.motivo = el.dataset.m; render(); break;
+    case 'savemov': saveMov(); break;
+    case 'undo': { const m = P.movs.pop(); saveP(); S.toast = null; clearTimeout(S.tt); if (m) toast('Movimiento deshecho.'); break; }
+    case 'scan': stopCam(); S.scan = { live: true }; S.dlg = 'scan'; render(); startCam(); break;
+    case 'torch': { const tr = CAM.stream && CAM.stream.getVideoTracks()[0]; if (tr) { CAM.light = !CAM.light; try { await tr.applyConstraints({ advanced: [{ torch: CAM.light }] }); } catch (err) { CAM.light = false; } render(); } break; }
+    case 'camera': stopCam(); S.scan = { live: false }; render(); $('#fileCam').value = ''; $('#fileCam').click(); break;
+    case 'eanok': foundCode(($('#eanin')?.value || '').replace(/\D/g, '')); break;
+    case 'startconteo': S.conteo = { sub: Number(el.dataset.c), c: {} }; render(); break;
+    case 'endconteo': S.conteo = null; render(); break;
+    case 'review': S.conteo.review = true; render(); break;
+    case 'noreview': S.conteo.review = false; render(); break;
+    case 'saveconteo': { const C = S.conteo; let n = 0; for (const [vid, val] of Object.entries(C.c)) { if (val === '') continue; const v = VBYID[vid], d = Math.round((Number(val) - stock(v)) * 100) / 100; if (d) { n++; P.movs.push({ t: nowStr(), tipo: d > 0 ? 'AJUSTE_POSITIVO' : 'AJUSTE_NEGATIVO', vid: v.id, q: Math.abs(d), who: S.user.n, motivo: 'Ajuste por conteo físico' }); } } saveP(); S.conteo = null; S.view = 'inicio'; toast(n ? 'Conteo terminado: se guardaron ' + n + ' ajustes.' : 'Conteo terminado: todo coincidía.'); break; }
+    case 'export': exportar(el.dataset.k).catch(() => { S.rep = 'No se pudo generar el archivo.'; render(); }); break;
+    case 'prov': S.pedido.prov = el.dataset.p; S.pedido.sent = false; render(); break;
+    case 'ptog': S.pedido.off[id] = !S.pedido.off[id]; render(); break;
+    case 'pq': { const v = VBYID[id], cur = S.pedido.q[id] ?? sugerido(v).n; S.pedido.q[id] = Math.max(1, cur + Number(el.dataset.d)); render(); break; }
+    case 'wapreview': S.dlg = 'wa'; render(); break;
+    case 'wasent': setTimeout(() => { S.dlg = null; S.pedido.sent = true; render(); }, 300); break;
+    case 'pickfile': $('#fileXls').value = ''; $('#fileXls').click(); break;
+    case 'sample': setSheet(sampleSheet()); break;
+    case 'imp1': S.imp = { step: 1 }; render(); break;
+    case 'imp3': S.imp.step = 3; render(); window.scrollTo(0, 0); break;
+    case 'fix': S.imp.fix[Number(el.dataset.i)] = !S.imp.fix[Number(el.dataset.i)]; render(); break;
+    case 'doimport': doImport(); break;
+    case 'undoimp': if (P.lastImport) { P.extra = JSON.parse(P.lastImport.before); P.movs = P.movs.slice(0, P.lastImport.movsLen); delete P.lastImport; saveP(); build(); } S.imp = null; go('importar'); toast('Se deshizo la carga.'); break;
+    case 'savewa': P.wa = ($('#wain')?.value || '').replace(/\D/g, ''); saveP(); render(); break;
+    case 'reset': S.dlg = { confirm: true, m: el.dataset.m, t: el.dataset.m === 'empty' ? '¿Dejar el inventario vacío?' : '¿Reiniciar la demo?', d: el.dataset.m === 'empty' ? 'Se quitan todos los productos de esta tablet para que puedas cargarlos desde un Excel.' : 'Vuelven los 2.390 productos de la ferretería y se borra lo registrado en esta tablet. Tu número de WhatsApp se conserva.', ok: el.dataset.m === 'empty' ? 'Sí, dejar vacío' : 'Sí, reiniciar' }; render(); break;
+    case 'confirmok': { const m = S.dlg.m; P = { wa: P.wa, movs: [], extra: [], empty: m === 'empty' }; saveP(); build(); S.dlg = null; S.pedido = null; S.imp = null; S.conteo = null; go(m === 'empty' ? 'importar' : 'inicio'); toast(m === 'empty' ? 'Inventario vacío. Carga tu Excel.' : 'Demo reiniciada.'); break; }
+    case 'install': if (INST.prompt) { INST.prompt.prompt(); try { await INST.prompt.userChoice; } catch (err) {} INST.prompt = null; render(); } break;
+    case 'full': try { await document.documentElement.requestFullscreen(); } catch (err) { toast('Este navegador no permite pantalla completa aquí.'); } break;
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.in; if (!k) return; poke();
+  if (k === 'qhome') { S.q = el.value; S.cat = 0; S.alertOnly = false; go('productos'); const i = $('#qprod'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
+  if (k === 'qprod') { S.q = el.value; rerender(true); return; }
+  if (k === 'qmov') { S.mov.q = el.value; rerender(true); return; }
+  if (k === 'qtyin') { const n = parseFloat(el.value.replace(',', '.')); S.mov.qty = isNaN(n) ? 0 : n; rerender(true); return; }
+  if (k === 'obs') { S.mov.obs = el.value; return; }
+  if (k === 'cnt') { S.conteo.c[el.dataset.id] = el.value.replace(',', '.'); rerender(true); return; }
+  if (k === 'map') { S.imp.map[Number(el.dataset.i)] = el.value; render(); return; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'eanin') foundCode(e.target.value.replace(/\D/g, '')); if (e.key === 'Escape' && S.dlg) { S.dlg = null; render(); } });
+$('#fileXls').addEventListener('change', e => { const f = e.target.files[0]; if (f) readFile(f); });
+$('#fileCam').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  S.scan = { busy: true }; render();
+  try { const code = await decodeImage(f); foundCode(code || ''); } catch (err) { S.scan = { err: 'No pudimos leer la foto. Intenta de nuevo o escribe el número.' }; render(); }
+});
+setInterval(() => { if (S.view === 'lock') render(); }, 30000);
+
+const INST = { prompt: null, standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true };
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST.prompt = e; if (S.view === 'ajustes') render(); });
+window.addEventListener('appinstalled', () => { INST.prompt = null; INST.standalone = true; render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && CAM.stream) { stopCam(); if (S.dlg === 'scan') { S.dlg = null; render(); } } });
+loadP();
+fetch('data.json').then(r => r.json()).then(j => { D = j; build(); render(); }).catch(() => { $('#app').innerHTML = '<div class="loading">No se pudo cargar el inventario. Recarga la página.</div>'; });
+}
+</script>
+</body>
+</html>
