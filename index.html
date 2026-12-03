@@ -79,6 +79,12 @@ h2{margin:0;font-size:18px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .movgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px}
+.impgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.step{height:60px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 16px}
+@media (max-width:760px){.impgrid{grid-template-columns:1fr}.steps{gap:6px}.step{height:auto;min-height:56px;padding:8px;gap:6px;flex-direction:column;justify-content:center;text-align:center;font-size:13px;line-height:1.2}.step span{width:26px!important;height:26px!important}.hide-sm{display:none}
+ .fixrow{flex-wrap:wrap}.fixrow>.grow{flex:1 1 100%}
+ .sum{flex-wrap:wrap;gap:10px;padding:14px}.sum>.grow{flex:1 1 100%}.sum>.btn{flex:1 1 100%}}
 @media (max-width:760px){.sum{position:static}.movgrid .row>b.grow{flex-basis:100%}.movgrid{grid-template-columns:1fr}.stepper button{width:64px;height:64px}.qty{height:72px}.qty input{font-size:38px}}
 @media (max-width:700px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
 .kpi span{display:block;font-size:14px;color:var(--mu);font-weight:500}.kpi b{display:block;font-size:clamp(24px,3vw,30px);line-height:1.2}.kpi small{color:var(--mu);font-size:13px}
@@ -102,6 +108,7 @@ h2{margin:0;font-size:18px}
 .seg button.on{background:#fff;color:var(--az);font-weight:700}
 .sum{position:sticky;bottom:0;background:#fff;border-radius:18px;padding:14px 14px 14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(27,39,51,.06)}
 @media (max-width:899px){.sum{bottom:86px}}
+@media (max-width:760px){.sum{padding:10px 12px;gap:8px;bottom:82px}.sum>span.grow.sub{display:none}.sum .big{height:58px}}
 .pinpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(300px,100%)}
 .pinpad button{height:68px;border-radius:16px;border:1px solid var(--ln);background:#fff;font-size:26px;font-weight:600}
 .pdots{display:flex;gap:16px;height:24px;align-items:center}
@@ -155,7 +162,7 @@ const ICON = {
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   left: '<path d="M15 6l-6 6 6 6"/>', check: '<path d="M5 12l5 5 9-10"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
   chat: '<path d="M4 20l1.4-4A8 8 0 1112 20a8 8 0 01-3.9-1z"/>', box: '<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/>',
-  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
 };
 const ic = (n, sz = 22, sw = 2) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -166,13 +173,13 @@ let P = {};                   // estado persistente
 const S = { view: 'lock', user: null, pin: '', pickUser: 0, q: '', cat: 0, alertOnly: false, sel: null, mov: null, conteo: null, pedido: null, imp: null, scan: null, dlg: null, toast: null, rep: null };
 const COLORS = ['#F3A63B', '#BFEBD5', '#B9D3F2', '#F3A63B', '#D9C2F0', '#F7C6BE'];
 const PERM = {
-  Administrador: ['SALIDA', 'ENTRADA', 'AJUSTE', 'conteo', 'reportes', 'pedido', 'importar', 'costos'],
-  Supervisora: ['SALIDA', 'ENTRADA', 'AJUSTE', 'conteo', 'reportes', 'pedido', 'importar', 'costos'],
-  Bodeguero: ['ENTRADA', 'conteo'], Vendedora: ['SALIDA'], Vendedor: ['SALIDA']
+  Administrador: ['SALIDA', 'ENTRADA', 'AJUSTE', 'conteo', 'reportes', 'pedido', 'importar', 'costos', 'precios', 'ubic', 'nuevo'],
+  Supervisora: ['SALIDA', 'ENTRADA', 'AJUSTE', 'conteo', 'reportes', 'pedido', 'importar', 'costos', 'precios', 'ubic', 'nuevo'],
+  Bodeguero: ['ENTRADA', 'conteo', 'ubic', 'nuevo'], Vendedora: ['SALIDA'], Vendedor: ['SALIDA']
 };
 const can = a => S.user && PERM[S.user.rol].includes(a);
 
-function loadP() { try { P = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { P = {}; } P.movs ||= []; P.extra ||= []; P.wa ||= ''; P.empty ||= false; }
+function loadP() { try { P = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { P = {}; } P.movs ||= []; P.extra ||= []; P.wa ||= ''; P.empty ||= false; P.cambios ||= []; P.edits ||= {}; P.marcas ||= []; }
 function saveP() { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch (e) {} }
 
 let CAT = {}, PROD = {}, VARS = [], VBYID = {}, PRES = {};
@@ -184,17 +191,18 @@ function build() {
   if (!P.empty) D.vars.forEach(v => VARS.push({ id: v[0], pid: v[1], sku: v[2], ean: v[3], var: v[4], u: v[5], costo: v[6], precio: v[7], s0: v[8], min: v[9], ubic: v[10] }));
   P.extra.forEach(x => { if (x.cat && !CAT[x.cat.id]) CAT[x.cat.id] = x.cat; PROD[x.prod.id] = x.prod; const i = VARS.findIndex(v => v.sku === x.v.sku); if (i >= 0) VARS[i] = x.v; else VARS.push(x.v); });
   VBYID = {}; VARS.forEach(v => { v.nombre = PROD[v.pid].n + (v.var && v.var !== 'Estándar' ? ' ' + v.var : ''); v.marca = PROD[v.pid].m; v.sub = PROD[v.pid].c; v.top = CAT[v.sub] ? (CAT[v.sub].p || v.sub) : 0; v.key = norm(v.nombre + ' ' + v.sku + ' ' + v.ean + ' ' + v.marca); VBYID[v.id] = v; });
+  for (const [id, e] of Object.entries(P.edits)) if (VBYID[id]) Object.assign(VBYID[id], e);
 }
 const SIGN = { SALIDA: -1, AJUSTE_NEGATIVO: -1, ENTRADA: 1, AJUSTE_POSITIVO: 1 };
 function stock(v) { let s = v.s0; for (const m of P.movs) if (m.vid === v.id) s += SIGN[m.tipo] * m.q; return Math.round(s * 100) / 100; }
 function estado(v) { const s = stock(v); return s <= 0 ? 'Agotado' : s <= v.min ? 'Bajo mínimo' : 'OK'; }
 const pillEst = e => `<span class="pill ${e === 'Agotado' ? 'p-ro' : e === 'Bajo mínimo' ? 'p-am' : 'p-ok'}">${e}</span>`;
-const UN = { UND: 'und', M: 'm', KG: 'kg', BUL: 'bultos', GL: 'gal', PAR: 'pares', RLL: 'rollos', PLG: 'pliegos', M2: 'm²' };
+const UN = { CAJA: 'cajas', UND: 'und', M: 'm', KG: 'kg', BUL: 'bultos', GL: 'gal', PAR: 'pares', RLL: 'rollos', PLG: 'pliegos', M2: 'm²' };
 const un = u => UN[u] || String(u).toLowerCase();
 function alertas() { return VARS.map(v => ({ v, s: stock(v) })).filter(x => x.s <= x.v.min).sort((a, b) => (a.s > 0) - (b.s > 0) || a.s / Math.max(a.v.min, 1) - b.s / Math.max(b.v.min, 1)); }
 function allMovs() {
-  const ses = P.movs.slice().reverse().map(m => ({ t: m.t, tipo: m.tipo, vid: m.vid, q: m.q, who: m.who, motivo: m.motivo, ses: true }));
-  const base = P.empty ? [] : D.movs.slice().reverse().map(m => ({ t: m[0], tipo: m[1], vid: m[2], q: m[3], who: m[4], motivo: m[5] }));
+  const ses = P.movs.map((m, i) => ({ k: 's' + i, t: m.t, tipo: m.tipo, vid: m.vid, q: m.q, who: m.who, motivo: m.motivo, obs: m.obs, pv: m.pv, pc: m.pc, ses: true })).reverse();
+  const base = P.empty ? [] : D.movs.map((m, i) => ({ k: 'b' + i, t: m[0], tipo: m[1], vid: m[2], q: m[3], who: m[4], motivo: m[5] })).reverse();
   return ses.concat(base);
 }
 function search(q, list = VARS, lim = 60) {
@@ -210,22 +218,22 @@ function render() {
   const app = $('#app');
   if (!D) return;
   if (S.view === 'lock' || !S.user) { app.innerHTML = vLock(); return; }
-  const V = { inicio: vInicio, productos: vProductos, mov: vMov, conteo: vConteo, reportes: vReportes, pedido: vPedido, importar: vImportar, ajustes: vAjustes }[S.view] || vInicio;
-  const navs = [['inicio', 'home', 'Inicio'], ['productos', 'grid', 'Productos'], ['mov', 'swap', 'Movimientos'], ['conteo', 'count', 'Conteo físico'], ['reportes', 'chart', 'Reportes']];
-  const extras = [['pedido', 'cart', 'Pedido sugerido'], ['importar', 'file', 'Importar Excel'], ['ajustes', 'gear', 'Ajustes de la demo']];
+  const V = { inicio: vInicio, productos: vProductos, mov: vMov, conteo: vConteo, reportes: vReportes, pedido: vPedido, importar: vImportar, ajustes: vAjustes, hist: vHist, invaj: vInvAj, nuevo: vNuevo }[S.view] || vInicio;
+  const navs = [['inicio', 'home', 'Inicio'], ['productos', 'grid', 'Productos'], ['mov', 'swap', 'Movimientos'], ['hist', 'clock', 'Historial'], ['conteo', 'count', 'Conteo físico'], ['reportes', 'chart', 'Reportes']];
+  const extras = [['nuevo', 'plus', 'Producto nuevo'], ['pedido', 'cart', 'Pedido sugerido'], ['invaj', 'tag', 'Ajustes del inventario' + (pendientes().length && can('precios') ? ' (' + pendientes().length + ')' : '')], ['importar', 'file', 'Importar Excel'], ['ajustes', 'gear', 'Ajustes de la demo']];
   const u = S.user;
   app.innerHTML = `<div class="shell">
   <aside class="side">
     <div class="brand"><div class="logo"><span style="color:#fff">${ic('box', 22)}</span></div><div><b>El Maestro</b><small>Inventario</small></div></div>
     ${navs.map(n => `<button class="nav ${S.view === n[0] ? 'on' : ''}" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}
     <div style="height:1px;background:#E1E5EA;margin:6px"></div>
-    ${extras.map(n => `<button class="nav ${S.view === n[0] ? 'on' : ''}" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}
+    ${extras.filter(n => n[0] !== 'nuevo' || can('nuevo')).map(n => `<button class="nav ${S.view === n[0] ? 'on' : ''}" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}
     <div class="grow"></div>
     <div class="sync"><span class="dot"></span>Guardado en este equipo</div>
     <button class="me" data-act="lock" aria-label="Bloquear y cambiar de usuario"><span class="av" style="background:${u.color}">${esc(u.ini)}</span><span class="grow"><b style="display:block;font-size:14px">${esc(u.n)}</b><small style="color:var(--mu);font-size:12px">${esc(u.rol)}</small></span><span style="color:var(--mu)">${ic('lock', 20)}</span></button>
   </aside>
   <main class="main" id="main">${V()}</main>
-  <nav class="bnav">${[['inicio', 'home', 'Inicio'], ['productos', 'grid', 'Productos'], ['mov', 'swap', 'Movimiento'], ['pedido', 'cart', 'Pedido'], ['mas', 'gear', 'Más']].map(n => `<button class="${S.view === n[0] || (n[0] === 'mas' && ['conteo', 'reportes', 'importar', 'ajustes'].includes(S.view)) ? 'on' : ''}" data-act="${n[0] === 'mas' ? 'mas' : 'go'}" data-v="${n[0]}">${ic(n[1], 24)}${n[2]}</button>`).join('')}</nav>
+  <nav class="bnav">${[['inicio', 'home', 'Inicio'], ['productos', 'grid', 'Productos'], ['mov', 'swap', 'Movimiento'], ['pedido', 'cart', 'Pedido'], ['mas', 'gear', 'Más']].map(n => `<button class="${S.view === n[0] || (n[0] === 'mas' && ['conteo', 'reportes', 'importar', 'ajustes', 'hist', 'invaj', 'nuevo'].includes(S.view)) ? 'on' : ''}" data-act="${n[0] === 'mas' ? 'mas' : 'go'}" data-v="${n[0]}">${ic(n[1], 24)}${n[2]}</button>`).join('')}</nav>
 </div>${S.dlg ? vDlg() : ''}${S.toast ? `<div class="toast" role="status">${esc(S.toast.msg)}${S.toast.undo ? '<button data-act="undo">Deshacer</button>' : ''}</div>` : ''}`;
   camSync();
 }
@@ -263,29 +271,309 @@ function vInicio() {
   const h = new Date().getHours(), sal = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const mv = allMovs().slice(0, 6);
   return `<div class="row"><div class="grow"><h1>${sal}, ${esc(S.user.n.split(' ')[0])}</h1><div class="sub">${esc(D.negocio)} · ${VARS.length.toLocaleString('es-CO')} referencias</div></div><div style="flex:1 1 380px">${searchBox('qhome', 'Buscar por nombre, código o SKU', '')}</div></div>
-  <div class="grid3">
+  ${can('precios') && pendientes().length ? `<button class="card" data-act="go" data-v="invaj" style="border:2px solid var(--am);display:flex;align-items:center;gap:14px;text-align:left;background:var(--am2)"><span style="color:var(--amd)">${ic('tag', 28)}</span><span class="grow"><b style="display:block;font-size:17px">${pendientes().length === 1 ? 'Hay 1 producto nuevo' : 'Hay ' + pendientes().length + ' productos nuevos'} por completar</b><span class="sub">Llegaron a bodega y falta ponerles precio, costo o código.</span></span><span class="btn b-az" style="height:46px">Completar</span></button>` : ''}
+  <div class="${can('nuevo') ? 'grid4' : 'grid3'}">
     <button class="act" style="background:var(--az)" data-act="newmov" data-t="SALIDA"><i>${ic('down', 26, 2.4)}</i>Registrar salida</button>
     <button class="act" style="background:var(--ve)" data-act="newmov" data-t="ENTRADA"><i>${ic('up', 26, 2.4)}</i>Registrar entrada</button>
     <button class="act" style="background:#fff;color:var(--az);border:2px solid #C9D6E6" data-act="go" data-v="pedido"><i style="background:var(--az2)">${ic('cart', 26, 2.2)}</i>Armar pedido</button>
+    ${can('nuevo') ? `<button class="act" style="background:#fff;color:var(--ved);border:2px solid #A9DCC2" data-act="nuevo"><i style="background:var(--ve2)">${ic('plus', 26, 2.4)}</i>Llegó algo nuevo</button>` : ''}
   </div>
   <div class="grid4">
     <div class="card kpi"><span>Referencias</span><b>${VARS.length.toLocaleString('es-CO')}</b><small>en tu inventario</small></div>
     <button class="card kpi" style="border:0;border-top:4px solid var(--am);text-align:left" data-act="alertas"><span style="color:var(--amd);font-weight:600">Bajo el mínimo</span><b>${al.length - ag}</b><small>toca para verlas</small></button>
     <button class="card kpi" style="border:0;border-top:4px solid var(--ro);text-align:left" data-act="alertas"><span style="color:var(--rod);font-weight:600">Agotados</span><b>${ag}</b><small>sin unidades</small></button>
-    <div class="card kpi"><span>Registrados hoy</span><b>${hoy.length}</b><small>${hoy.filter(m => m.tipo === 'SALIDA').length} salidas · ${hoy.filter(m => m.tipo === 'ENTRADA').length} entradas</small></div>
+    <button class="card kpi" style="border:0;border-top:4px solid var(--az);text-align:left" data-act="hoy"><span style="color:var(--az);font-weight:600">Registrados hoy</span><b>${hoy.length}</b><small>${hoy.filter(m => m.tipo === 'SALIDA').length} salidas · ${hoy.filter(m => m.tipo === 'ENTRADA').length} entradas · toca para ver</small></button>
   </div>
   <div class="grid2">
     <section class="card"><div class="row" style="padding-bottom:6px"><h2 class="grow">Necesitan reposición</h2><button class="btn b-az" style="height:44px;font-size:15px" data-act="go" data-v="pedido">${ic('cart', 18)}Armar pedido</button></div>
       <div class="list">${al.slice(0, 6).map(x => `<button class="li" data-act="ficha" data-id="${x.v.id}"><span class="grow"><span class="t">${esc(x.v.nombre)}</span><span class="s">Quedan ${nf(x.s)} ${un(x.v.u)} · mínimo ${nf(x.v.min)}</span></span>${pillEst(x.s <= 0 ? 'Agotado' : 'Bajo mínimo')}</button>`).join('') || '<div class="empty">Todo está por encima del mínimo.</div>'}</div>
       ${al.length > 6 ? `<button class="btn b-ghost" data-act="alertas" style="width:100%">Ver las ${al.length}</button>` : ''}</section>
     <section class="card"><div class="row" style="padding-bottom:6px"><h2 class="grow">Últimos movimientos</h2><button class="btn b-ghost" style="height:44px" data-act="go" data-v="mov">Ver todos</button></div>
-      <div class="list">${mv.map(movRow).join('') || '<div class="empty">Aún no hay movimientos.</div>'}</div></section>
+      <div class="list">${mv.map(m => movRow(m)).join('') || '<div class="empty">Aún no hay movimientos.</div>'}</div></section>
   </div>`;
 }
-function movRow(m) {
+function movRow(m, from) {
   const v = VBYID[m.vid]; if (!v) return '';
-  const neg = SIGN[m.tipo] < 0, lbl = { SALIDA: 'Salida', ENTRADA: 'Entrada', AJUSTE_POSITIVO: 'Ajuste +', AJUSTE_NEGATIVO: 'Ajuste −', SALDO_INICIAL: 'Saldo' }[m.tipo];
-  return `<div class="li"><span style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:700;font-size:20px;${neg ? 'background:var(--az2);color:var(--az)' : 'background:var(--ve2);color:var(--ved)'}">${neg ? '−' : '+'}</span><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${lbl} · ${esc(m.who)} · ${cuando(m.t)}${m.ses ? ' · <b style="color:var(--az)">nuevo</b>' : ''}</span></span><b style="white-space:nowrap">${nf(m.q)} ${un(v.u)}</b></div>`;
+  const neg = SIGN[m.tipo] < 0, dano = esDano(m);
+  return `<button class="li" data-act="movdet" data-k="${m.k}" data-from="${from || ''}"><span style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:700;font-size:20px;${dano ? 'background:var(--ro2);color:var(--rod)' : neg ? 'background:var(--az2);color:var(--az)' : 'background:var(--ve2);color:var(--ved)'}">${neg ? '−' : '+'}</span><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${tipoLbl(m)} · ${esc(m.who)} · ${cuando(m.t)}${m.ses ? ' · <b style="color:var(--az)">nuevo</b>' : ''}</span></span><b style="white-space:nowrap">${nf(m.q)} ${un(v.u)}</b></button>`;
+}
+
+/* ---------- detalle de movimientos, hoy e historial ---------- */
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function fechaLarga(day) { const [y, m, d] = day.split('-').map(Number); const dt = new Date(y, m - 1, d); return DIAS[dt.getDay()] + ' ' + d + ' de ' + MESL[m - 1] + ' de ' + y; }
+function fechaCorta(day) { if (day === todayStr()) return 'Hoy'; const [y, m, d] = day.split('-').map(Number); const dt = new Date(y, m - 1, d); return DIAS[dt.getDay()].slice(0, 3) + ' ' + d + ' ' + MESES[m - 1]; }
+const esDano = m => /dañad|averí|deterior|vencid|pérdida|perdida/i.test(m.motivo || '');
+function tipoLbl(m) {
+  if (m.tipo === 'SALIDA') return esDano(m) ? 'Salida por daño' : 'Salida';
+  if (m.tipo === 'ENTRADA') return 'Entrada';
+  if (m.tipo === 'AJUSTE_POSITIVO') return 'Ajuste (suma)';
+  if (m.tipo === 'AJUSTE_NEGATIVO') return esDano(m) ? 'Baja por daño' : 'Ajuste (resta)';
+  return 'Saldo inicial';
+}
+function findMov(k) { return allMovs().find(m => m.k === k); }
+function vMovDet(m) {
+  const v = VBYID[m.vid]; if (!v) return '<div class="empty">Este movimiento ya no existe.</div>';
+  const neg = SIGN[m.tipo] < 0, dano = esDano(m), pv = m.pv ?? v.precio, pc = m.pc ?? v.costo;
+  const venta = m.tipo === 'SALIDA' && !dano;
+  const color = dano ? 'background:var(--ro2);color:var(--rod)' : neg ? 'background:var(--az2);color:var(--az)' : 'background:var(--ve2);color:var(--ved)';
+  const motivo = String(m.motivo || '').split(' · ')[0], obs = m.obs || String(m.motivo || '').split(' · ').slice(1).join(' · ');
+  const item = (a, b) => `<div class="card kpi" style="background:#F7F8FA;padding:10px 14px"><span>${a}</span><b style="font-size:19px">${b}</b></div>`;
+  return `<div class="row"><span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;font-weight:700;flex:none;${color}">${neg ? '−' : '+'}</span><div class="grow"><div class="sub" style="font-weight:700;color:var(--ink)">${tipoLbl(m)}</div><h2 style="font-size:21px">${esc(v.nombre)}</h2></div><button class="back" data-act="dlgback" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    ${item(neg ? 'Salió' : 'Entró', `${nf(m.q)} ${un(v.u)}`)}
+    ${item(venta ? 'Valor de la venta' : can('costos') ? 'Valor a costo' : 'Precio unitario', venta ? money(m.q * pv) : can('costos') ? money(m.q * pc) : money(pv))}
+    ${item('Quién lo registró', esc(m.who))}
+    ${item('Cuándo', cuando(m.t))}
+  </div>
+  <div class="list"><div class="li"><span class="grow s">Motivo</span><b>${esc(motivo || '—')}</b></div>${obs ? `<div class="li"><span class="grow s">Observación</span><b>${esc(obs)}</b></div>` : ''}<div class="li"><span class="grow s">Fecha completa</span><b>${fechaLarga(m.t.slice(0, 10))}, ${hora(m.t)}</b></div><div class="li"><span class="grow s">Producto</span><b>${esc(v.marca)} · ${esc(v.sku)}</b></div><div class="li"><span class="grow s">Dónde está</span><b>${esc(v.ubic)}</b></div><div class="li"><span class="grow s">Existencias hoy</span><b>${nf(stock(v))} ${un(v.u)}</b></div></div>
+  <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="btn b-ol big" data-act="ficha" data-id="${v.id}">Ver producto</button><button class="btn b-az big" data-act="histday" data-d="${m.t.slice(0, 10)}">Ver ese día</button></div>`;
+}
+function resumenDia(ms) {
+  const sal = ms.filter(m => m.tipo === 'SALIDA' && !esDano(m)), ent = ms.filter(m => m.tipo === 'ENTRADA'), dan = ms.filter(esDano), aj = ms.filter(m => m.tipo.startsWith('AJUSTE') && !esDano(m));
+  const venta = sal.reduce((a, m) => { const v = VBYID[m.vid]; return a + (v ? m.q * (m.pv ?? v.precio) : 0); }, 0);
+  return { sal, ent, dan, aj, venta };
+}
+function movList(ms, from) { return ms.length ? `<div class="list">${ms.map(m => movRow(m, from)).join('')}</div>` : '<div class="empty">No hay movimientos con ese filtro.</div>'; }
+function vHoy() {
+  const ms = allMovs().filter(m => m.t.slice(0, 10) === todayStr()), r = resumenDia(ms);
+  return `<div class="row"><div class="grow"><h2 style="font-size:22px">Registrados hoy</h2><div class="sub">${fechaLarga(todayStr())}</div></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  <div class="row" style="gap:8px"><span class="pill p-az">${r.sal.length} salidas</span><span class="pill p-ok">${r.ent.length} entradas</span><span class="pill p-ro">${r.dan.length} por daño</span><span class="pill p-gr">${r.aj.length} ajustes</span>${r.venta ? `<span class="pill p-gr">Vendido: ${money(r.venta)}</span>` : ''}</div>
+  ${ms.length ? movList(ms, 'hoy') : '<div class="empty">Hoy todavía no se ha registrado nada.<br>Cada salida, entrada o ajuste aparecerá aquí.</div>'}
+  <button class="btn b-ol big" data-act="go" data-v="hist">${ic('clock')}Ver historial de otros días</button>`;
+}
+function histDays() {
+  const set = new Set(allMovs().map(m => m.t.slice(0, 10)));
+  P.cambios.forEach(c => set.add(c.t.slice(0, 10)));
+  set.add(todayStr());
+  return [...set].sort().reverse();
+}
+function vHist() {
+  const days = histDays(), H = S.hist ||= { day: null, tipo: 'todos', q: '' };
+  if (!H.day || !days.includes(H.day)) H.day = days.find(d => allMovs().some(m => m.t.startsWith(d))) || days[0];
+  let ms = allMovs().filter(m => m.t.startsWith(H.day));
+  const r = resumenDia(ms);
+  const F = { todos: () => true, salidas: m => m.tipo === 'SALIDA' && !esDano(m), entradas: m => m.tipo === 'ENTRADA', danos: esDano, ajustes: m => m.tipo.startsWith('AJUSTE') && !esDano(m) };
+  ms = ms.filter(F[H.tipo]);
+  if (H.q) { const t = norm(H.q).split(/\s+/).filter(Boolean); ms = ms.filter(m => { const v = VBYID[m.vid]; return v && t.every(x => (v.key + ' ' + norm(m.who) + ' ' + norm(m.motivo)).includes(x)); }); }
+  const cambios = P.cambios.filter(c => c.t.startsWith(H.day)).slice().reverse();
+  return `<div class="row"><div class="grow"><h1>Historial</h1><div class="sub">Todo lo que entró, salió o se ajustó, guardado por día.</div></div>${can('reportes') ? `<button class="btn b-ol" data-act="expday">${ic('dl', 20)}Descargar este día</button>` : ''}</div>
+  <div class="row" style="flex-wrap:nowrap;gap:10px"><div class="chips grow">${days.slice(0, 20).map(d => `<button class="chip ${d === H.day ? 'on' : ''}" data-act="histday" data-d="${d}">${fechaCorta(d)}</button>`).join('')}</div><label class="field" style="flex:none"><span class="sr" style="position:absolute;left:-9999px">Ir a una fecha</span><input type="date" id="hdate" data-in="hdate" value="${H.day}" aria-label="Ir a una fecha" style="height:44px;font-size:15px"></label></div>
+  <h2 style="font-size:20px">${cap1(fechaLarga(H.day))}</h2>
+  <div class="grid4"><button class="card kpi" style="border:0;text-align:left" data-act="htipo" data-t="salidas"><span>Salidas (ventas)</span><b>${r.sal.length}</b><small>${r.venta ? 'vendido ' + money(r.venta) : '&nbsp;'}</small></button><button class="card kpi" style="border:0;text-align:left" data-act="htipo" data-t="entradas"><span>Entradas</span><b>${r.ent.length}</b><small>compras y devoluciones</small></button><button class="card kpi" style="border:0;border-top:4px solid var(--ro);text-align:left" data-act="htipo" data-t="danos"><span style="color:var(--rod);font-weight:600">Por daño o pérdida</span><b>${r.dan.length}</b><small>&nbsp;</small></button><button class="card kpi" style="border:0;text-align:left" data-act="htipo" data-t="ajustes"><span>Ajustes y conteos</span><b>${r.aj.length}</b><small>&nbsp;</small></button></div>
+  <div class="row" style="gap:10px"><div class="chips" style="flex:1 1 340px">${[['todos', 'Todos'], ['salidas', 'Salidas'], ['entradas', 'Entradas'], ['danos', 'Daños'], ['ajustes', 'Ajustes']].map(t => `<button class="chip ${H.tipo === t[0] ? 'on' : ''}" data-act="htipo" data-t="${t[0]}">${t[1]}</button>`).join('')}</div><label class="search" style="flex:1 1 280px;height:48px">${ic('search', 20)}<input id="qhist" data-in="qhist" value="${esc(H.q)}" placeholder="Filtrar por producto o persona" aria-label="Filtrar historial"></label></div>
+  <section class="card" style="padding:4px 18px">${movList(ms.slice(0, H.lim || 40), 'hist')}${ms.length > (H.lim || 40) ? `<button class="btn b-ghost" style="width:100%" data-act="hmore">Ver más (${ms.length - (H.lim || 40)} restantes)</button>` : ''}</section>
+  ${cambios.length ? `<section class="card"><h2 style="padding-bottom:6px">Cambios de precio y mínimos este día</h2>${cambiosHtml(cambios, 80)}</section>` : ''}`;
+}
+const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+function cambiosHtml(list, lim) {
+  const out = [], seen = {};
+  for (const c of list) {
+    if (c.masivo) { const k = c.masivo + '|' + c.t; if (seen[k]) { seen[k].items.push(c); continue; } seen[k] = { g: true, c, items: [c] }; out.push(seen[k]); }
+    else out.push({ g: false, c });
+  }
+  return `<div class="list">${out.slice(0, lim).map(x => !x.g ? cambioRow(x.c) : `<details class="li" style="display:block"><summary style="display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none"><span style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--am2);color:var(--amd)">${ic('tag', 20)}</span><span class="grow"><span class="t">${esc(x.c.masivo)}</span><span class="s">${new Set(x.items.map(i => i.vid)).size} productos · ${esc(x.c.who)} · ${cuando(x.c.t)} · toca para ver el detalle</span></span><span class="pill p-am">${x.items.length} cambios</span></summary><div class="list" style="padding-left:50px">${x.items.slice(0, 200).map(cambioRow).join('')}</div></details>`).join('')}</div>`;
+}
+const CAMPO = { precio: 'Precio de venta', costo: 'Costo', min: 'Stock mínimo', ubic: 'Ubicación', ean: 'Código de barras' };
+function cambioRow(c) {
+  const v = VBYID[c.vid]; if (!v) return '';
+  const fmt = x => c.campo === 'precio' || c.campo === 'costo' ? money(x) : c.campo === 'min' ? nf(x) + ' ' + un(v.u) : esc(x);
+  return `<button class="li" data-act="ficha" data-id="${v.id}"><span style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--am2);color:var(--amd)">${ic('tag', 20)}</span><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${CAMPO[c.campo]}${c.masivo ? ' · ' + esc(c.masivo) : ''} · ${esc(c.who)} · ${cuando(c.t)}</span></span><b style="white-space:nowrap">${fmt(c.antes)} → ${fmt(c.despues)}</b></button>`;
+}
+async function exportDia() {
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const day = S.hist.day, ms = allMovs().filter(m => m.t.startsWith(day)).reverse();
+  const rows = ms.map(m => { const v = VBYID[m.vid] || {}; return { Hora: hora(m.t), Tipo: tipoLbl(m), Producto: v.nombre, SKU: v.sku, Cantidad: m.q, Unidad: v.u, Motivo: m.motivo, Observación: m.obs || '', 'Registró': m.who, 'Valor venta': m.tipo === 'SALIDA' && !esDano(m) ? m.q * (m.pv ?? v.precio) : '' }; });
+  const ch = P.cambios.filter(c => c.t.startsWith(day)).map(c => ({ Hora: hora(c.t), Producto: VBYID[c.vid]?.nombre, Campo: CAMPO[c.campo], Antes: c.antes, Después: c.despues, 'Registró': c.who, Nota: c.masivo || '' }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Nota: 'Sin movimientos' }]), 'Movimientos');
+  if (ch.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ch), 'Cambios de precio');
+  await saveXlsx(wb, 'historial_' + day + '.xlsx');
+}
+async function saveXlsx(wb, name) {
+  const blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  try { const dl = window.claude && await window.claude.use('downloads'); if (dl) { await dl.save({ filename: name, data: blob }); toast('Archivo listo: ' + name); return; } } catch (e) { toast('La descarga no se completó.'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Archivo listo: ' + name);
+}
+
+/* ---------- ajustes del inventario: precios, costos, mínimos ---------- */
+function setCampo(v, campo, val, masivo) {
+  if (v[campo] === val) return false;
+  P.cambios.push({ t: nowStr(), vid: v.id, campo, antes: v[campo], despues: val, who: S.user.n, masivo });
+  (P.edits[v.id] ||= {})[campo] = val; v[campo] = val; return true;
+}
+function nuevoValor(A, old) { return A.como === 'monto' ? redo(Math.max(0, old + A.signo * (Number(A.monto) || 0))) : redo(old * (1 + (Number(A.pct) || 0) / 100)); }
+const cambioValido = A => A.como === 'monto' ? Number(A.monto) > 0 : !!Number(A.pct);
+const cambioTxt = A => A.como === 'monto' ? (A.signo > 0 ? 'Subir ' : 'Bajar ') + money(Number(A.monto) || 0) : (Number(A.pct) > 0 ? 'Subir ' : 'Bajar ') + Math.abs(Number(A.pct)) + '%';
+function listaCambios(A, g) { let n = 0; for (const v of g) { const e = (A.vals || {})[v.id]; if (e && ((e.precio !== undefined && Number(e.precio) !== v.precio) || (e.costo !== undefined && Number(e.costo) !== v.costo))) n++; } return n; }
+const redo = n => n < 1000 ? Math.round(n / 50) * 50 : Math.round(n / 100) * 100;
+function vInvAj() {
+  if (!can('precios')) return `<h1>Ajustes del inventario</h1><div class="card empty" style="font-size:17px">Tu usuario (<b>${esc(S.user.rol)}</b>) no puede cambiar precios ni mínimos.<br>Pídele a un administrador o supervisor.</div>`;
+  const A = S.aj ||= { q: '', modo: 'marca', val: '', pct: 5, campo: 'precio', como: 'pct', signo: 1, monto: '', vals: {} };
+  const res = search(A.q, VARS, 25);
+  const marcas = [...new Set(VARS.map(v => v.marca))].sort((a, b) => a.localeCompare(b));
+  const cats = Object.values(CAT).filter(c => !c.p && VARS.some(v => v.top === c.id));
+  const grupo = A.val ? VARS.filter(v => A.modo === 'marca' ? v.marca === A.val : String(v.top) === String(A.val)) : [];
+  const ej = grupo[0];
+  const recientes = P.cambios.slice(-400).reverse();
+  return `<div class="row"><div class="grow"><h1>Ajustes del inventario</h1><div class="sub">Cambia precios, costos, mínimos y códigos sin volver a subir un Excel. Todo queda en el historial.</div></div><button class="btn b-ve" data-act="nuevo">${ic('plus', 20)}Producto nuevo</button></div>
+  ${vPendientes()}
+  <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>1. Cambiar un producto</h2><span class="sub" style="font-size:15px">Busca el producto (o escanéalo) y tócalo para cambiar su precio, costo, mínimo, ubicación o código de barras.</span>
+    ${searchBox('qaj', 'Escribe el nombre o el código', A.q)}
+    <div class="list">${A.q ? res.map(v => `<button class="li" data-act="edit" data-id="${v.id}"><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${esc(v.marca)} · mínimo ${nf(v.min)} ${un(v.u)} · costo ${money(v.costo)}</span></span><b style="white-space:nowrap">${money(v.precio)}</b><span class="pill p-az">Editar</span></button>`).join('') || '<div class="empty">No encontramos ese producto.</div>' : ''}</div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>2. Cambiar precios de un grupo</h2><span class="sub" style="font-size:15px">Para cuando un proveedor cambia su lista: elige una marca o una categoría y decide cómo cambiar los precios.</span>
+    <div class="row" style="gap:10px"><div class="seg"><button class="${A.modo === 'marca' ? 'on' : ''}" data-act="ajmodo" data-m="marca">Por marca</button><button class="${A.modo === 'cat' ? 'on' : ''}" data-act="ajmodo" data-m="cat">Por categoría</button></div>
+      <select data-in="ajval" aria-label="Elegir grupo" style="height:52px;border-radius:12px;border:1px solid var(--ln);padding:0 12px;font-size:16px;font-weight:600;flex:1 1 220px;background:#fff"><option value="">${A.modo === 'marca' ? 'Elige la marca…' : 'Elige la categoría…'}</option>${(A.modo === 'marca' ? marcas.map(m => [m, m]) : cats.map(c => [c.id, c.n])).map(([k, t]) => `<option value="${esc(k)}" ${String(A.val) === String(k) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+    ${grupo.length ? `<b style="padding-top:4px">¿Cómo quieres cambiarlos? <span class="sub">(${grupo.length} productos)</span></b>
+    <div class="seg" style="align-self:flex-start"><button class="${A.como === 'pct' ? 'on' : ''}" data-act="ajcomo" data-c="pct">Por porcentaje (%)</button><button class="${A.como === 'monto' ? 'on' : ''}" data-act="ajcomo" data-c="monto">Por valor fijo ($)</button><button class="${A.como === 'lista' ? 'on' : ''}" data-act="ajcomo" data-c="lista">Escribir cada precio</button></div>
+    ${A.como !== 'lista' ? `<div class="row" style="gap:10px"><div class="seg"><button class="${A.campo === 'precio' ? 'on' : ''}" data-act="ajcampo" data-c="precio">Precio de venta</button><button class="${A.campo === 'costo' ? 'on' : ''}" data-act="ajcampo" data-c="costo">Costo</button><button class="${A.campo === 'ambos' ? 'on' : ''}" data-act="ajcampo" data-c="ambos">Los dos</button></div>
+      ${A.como === 'pct' ? `<div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn b-ol" style="width:52px;padding:0;font-size:22px" data-act="ajpct" data-d="-1" aria-label="Menos">−</button><label style="display:flex;align-items:center;gap:4px;height:52px;border:2px solid var(--az);border-radius:12px;padding:0 12px;background:#fff"><input id="ajpct" data-in="ajpct" inputmode="decimal" value="${esc(A.pct)}" aria-label="Porcentaje" style="width:64px;border:0;outline:0;font-size:22px;font-weight:700;text-align:right"><b style="font-size:20px">%</b></label><button class="btn b-az" style="width:52px;padding:0;font-size:22px" data-act="ajpct" data-d="1" aria-label="Más">+</button></div>`
+      : `<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="seg"><button class="${A.signo > 0 ? 'on' : ''}" data-act="ajsigno" data-s="1">Subir</button><button class="${A.signo < 0 ? 'on' : ''}" data-act="ajsigno" data-s="-1">Bajar</button></div><label style="display:flex;align-items:center;gap:6px;height:52px;border:2px solid var(--az);border-radius:12px;padding:0 12px;background:#fff"><b style="font-size:20px;color:var(--mu)">$</b><input id="ajmonto" data-in="ajmonto" inputmode="numeric" value="${esc(A.monto)}" placeholder="1000" aria-label="Valor en pesos" style="width:110px;border:0;outline:0;font-size:22px;font-weight:700"></label></div>`}</div>
+    <div class="card" style="background:#F7F8FA">Ejemplo: ${esc(ej.nombre)}: ${A.campo !== 'costo' ? `venta ${money(ej.precio)} → <b>${money(nuevoValor(A, ej.precio))}</b>` : ''}${A.campo === 'ambos' ? ' · ' : ''}${A.campo !== 'precio' ? `costo ${money(ej.costo)} → <b>${money(nuevoValor(A, ej.costo))}</b>` : ''}. Los valores se redondean a la centena.</div>
+    <button class="btn big b-az" data-act="ajbulk" ${cambioValido(A) ? '' : 'disabled'}>${ic('check', 24, 2.6)}${cambioTxt(A)} a ${grupo.length} productos</button>`
+    : `<span class="sub" style="font-size:15px">Escribe el precio nuevo en los que cambian. Los que dejes igual no se tocan.</span>
+    <div class="list">${grupo.slice(0, 150).map(v => { const e = (A.vals || {})[v.id] || {}, ch = (e.precio !== undefined && Number(e.precio) !== v.precio) || (e.costo !== undefined && Number(e.costo) !== v.costo);
+      return `<div class="li" style="flex-wrap:wrap;${ch ? 'background:#F4F8FD;box-shadow:inset 4px 0 0 var(--az);padding-left:10px' : ''}"><span class="grow" style="flex:1 1 220px"><span class="t">${esc(v.nombre)}</span><span class="s">Antes: venta ${money(v.precio)} · costo ${money(v.costo)}</span></span>
+        <label class="field" style="width:140px;font-size:12px">Precio de venta<input id="lp${v.id}" data-in="ajrow" data-id="${v.id}" data-f="precio" inputmode="numeric" value="${esc(e.precio ?? v.precio)}" style="height:46px;font-weight:700"></label>
+        <label class="field" style="width:130px;font-size:12px">Costo<input id="lc${v.id}" data-in="ajrow" data-id="${v.id}" data-f="costo" inputmode="numeric" value="${esc(e.costo ?? v.costo)}" style="height:46px;font-weight:700"></label></div>`; }).join('')}</div>
+    ${grupo.length > 150 ? `<div class="note">Se muestran los primeros 150. Para el resto, elige un grupo más pequeño o usa la búsqueda de arriba.</div>` : ''}
+    <div class="sum"><span class="grow sub" style="font-size:15px">${listaCambios(A, grupo)} productos con precio nuevo</span><button class="btn big b-az" data-act="ajlista" ${listaCambios(A, grupo) ? '' : 'disabled'}>${ic('check', 24, 2.6)}Guardar precios</button></div>`}` : ''}</section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>3. Otros ajustes</h2>
+    <div class="grid2"><button class="btn b-ol big" data-act="newmov" data-t="AJUSTE">${ic('swap')}Corregir una cantidad</button><button class="btn b-ol big" data-act="go" data-v="conteo">${ic('count')}Hacer un conteo físico</button></div></section>
+  <section class="card"><div class="row" style="padding-bottom:6px"><h2 class="grow">Últimos cambios</h2><button class="btn b-ghost" data-act="go" data-v="hist">Ver historial</button></div>${recientes.length ? cambiosHtml(recientes, 8) : '<div class="empty">Aún no has cambiado precios ni mínimos.</div>'}</section>`;
+}
+function vUbic() {
+  const U = S.ubicEd, v = VBYID[U.vid], cnt = {};
+  VARS.forEach(x => { const k = String(x.ubic || '').split(' · ')[0]; if (k && k !== '—') cnt[k] = (cnt[k] || 0) + 1; });
+  const sug = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
+  return `<div class="row"><div class="grow"><div class="sub">Cambiar ubicación</div><h2 style="font-size:21px">${esc(v.nombre)}</h2></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  <div class="sub" style="font-size:15px">Ahora está en: <b style="color:var(--ink)">${esc(v.ubic)}</b></div>
+  <label class="field">¿Dónde queda ahora? Escríbelo como lo dicen ustedes<input id="ubin" data-in="ubin" value="${esc(U.val)}" placeholder="Ej.: Anaquel 4, repisa de arriba" autocomplete="off" style="height:60px;font-size:19px;font-weight:600"></label>
+  <span class="note">Puedes usar cualquier sistema: "Anaquel 4 · Repisa 2", "Bodega del fondo", "Mostrador", "Vitrina de la entrada"…</span>
+  ${sug.length ? `<div><div class="note" style="font-weight:600;padding-bottom:6px">Lugares que ya usas (tócalo para empezar desde ahí):</div><div class="row" style="gap:8px">${sug.map(x => `<button class="chip" data-act="ubsug" data-u="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>` : ''}
+  <div class="grid2" style="grid-template-columns:1fr 2fr;gap:10px"><button class="btn b-ol big" data-act="close">Cancelar</button><button class="btn b-az big" data-act="saveubic" ${String(U.val).trim() ? '' : 'disabled'}>${ic('check', 24, 2.6)}Guardar ubicación</button></div>`;
+}
+function vEdit() {
+  const E = S.edit, v = VBYID[E.vid], margen = E.precio > 0 ? Math.round((1 - E.costo / E.precio) * 100) : 0;
+  const field = (id, lbl, val, pre, help) => `<label class="field">${lbl}<span style="display:flex;align-items:center;gap:6px;height:56px;border:1px solid var(--ln);border-radius:12px;padding:0 14px;background:#fff">${pre ? `<b style="color:var(--mu);font-size:18px">${pre}</b>` : ''}<input id="${id}" data-in="ed" data-f="${id.slice(3)}" inputmode="${id === 'ed-ubic' ? 'text' : 'decimal'}" value="${esc(val)}" style="flex:1;border:0;outline:0;height:100%;font-size:20px;font-weight:700;padding:0"></span>${help ? `<span class="note" style="font-weight:500">${help}</span>` : ''}</label>`;
+  return `<div class="row"><div class="grow"><div class="sub">${esc(v.marca)} · ${esc(v.sku)}</div><h2 style="font-size:21px">${esc(v.nombre)}</h2></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    ${field('ed-precio', 'Precio de venta', E.precio, '$', 'Antes: ' + money(v.precio))}
+    ${field('ed-costo', 'Costo', E.costo, '$', 'Antes: ' + money(v.costo))}
+    ${field('ed-min', 'Stock mínimo (' + un(v.u) + ')', E.min, '', 'Avisa cuando baje de aquí. Hoy hay ' + nf(stock(v)))}
+    ${field('ed-ubic', 'Ubicación', E.ubic, '', 'Pasillo y estante')}
+  </div>
+  <div class="row" style="gap:10px;background:#F7F8FA;border-radius:12px;padding:10px 14px"><span class="grow"><b style="display:block">Código de barras</b><span class="sub">${v.ean ? esc(v.ean) : 'No tiene'}</span></span><button class="btn b-ol" data-act="eaned" data-id="${v.id}">${ic('scan', 20)}Cambiar código</button></div>
+  <div class="card" style="background:${margen < 10 ? 'var(--ro2)' : '#F7F8FA'};font-weight:600">${E.precio > 0 ? `Ganancia por ${({ UND: 'unidad', M: 'metro', KG: 'kilo', BUL: 'bulto', GL: 'galón', PAR: 'par', RLL: 'rollo', PLG: 'pliego', M2: 'm²' })[v.u] || un(v.u)}: ${money(E.precio - E.costo)} (${margen}% del precio)${margen < 10 ? ' · ojo: el margen es muy bajo' : ''}` : 'Escribe el precio de venta.'}</div>
+  <div class="grid2" style="grid-template-columns:1fr 2fr;gap:10px"><button class="btn b-ol big" data-act="close">Cancelar</button><button class="btn b-az big" data-act="saveedit" ${E.precio > 0 && E.costo >= 0 && E.min >= 0 ? '' : 'disabled'}>${ic('check', 24, 2.6)}Guardar cambios</button></div>`;
+}
+
+/* ---------- códigos de barras: escanear para asignar ---------- */
+function eanDe(code, excepto) { return VARS.find(x => x.ean && x.ean === code && x.id !== excepto); }
+function scanPara(tipo, extra) { stopCam(); S.scanFor = Object.assign({ tipo, back: S.dlg }, extra || {}); S.scan = { live: true, assign: true }; S.dlg = 'scan'; render(); startCam(); }
+function gotCode(code) {
+  const F = S.scanFor; S.scanFor = null; stopCam();
+  code = String(code || '').replace(/\s/g, '');
+  S.dlg = F.back || null;
+  if (!code) { S.dlg = 'scan'; S.scanFor = F; S.scan = { err: 'No pudimos leer el código. Prueba con más luz o escribe el número.' }; render(); return; }
+  if (F.tipo === 'nuevo') { const otro = eanDe(code); S.nuevo.ean = code; S.nuevo.dup = otro ? otro.id : null; }
+  if (F.tipo === 'comp') { const otro = eanDe(code, S.comp.vid); S.comp.ean = code; S.comp.dup = otro ? otro.id : null; }
+  if (F.tipo === 'ean') { const otro = eanDe(code, S.eanEd.vid); S.eanEd.val = code; S.eanEd.dup = otro ? otro.id : null; }
+  try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+  render();
+}
+function vEanDlg() {
+  const E = S.eanEd, v = VBYID[E.vid], dup = E.dup && VBYID[E.dup];
+  return `<div class="row"><div class="grow"><div class="sub">Código de barras</div><h2 style="font-size:21px">${esc(v.nombre)}</h2></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  <div class="sub" style="font-size:15px">Código actual: <b style="color:var(--ink)">${v.ean ? esc(v.ean) : 'no tiene'}</b></div>
+  <button class="btn b-az big" data-act="scanfor" data-t="ean">${ic('scan', 24)}Escanear el código nuevo</button>
+  <label class="field">O escribe el número que está debajo de las barras<input id="eanedin" data-in="eaned" inputmode="numeric" value="${esc(E.val)}" placeholder="Ej.: 7701234567890" style="height:60px;font-size:20px;font-weight:700;letter-spacing:1px"></label>
+  ${dup ? `<div class="card" style="background:var(--ro2);color:var(--rod);font-weight:600">Ese código ya lo tiene otro producto: ${esc(dup.nombre)}. Revisa que no sea el mismo producto.</div>` : ''}
+  <div class="grid2" style="grid-template-columns:1fr 2fr;gap:10px"><button class="btn b-ol big" data-act="close">Cancelar</button><button class="btn b-az big" data-act="saveean" ${E.val && !dup ? '' : 'disabled'}>${ic('check', 24, 2.6)}Guardar código</button></div>`;
+}
+
+/* ---------- recibir producto nuevo (rápido) y pendientes ---------- */
+const UNID = [['UND', 'Unidades'], ['M', 'Metros'], ['KG', 'Kilos'], ['CAJA', 'Cajas'], ['BUL', 'Bultos'], ['RLL', 'Rollos'], ['GL', 'Galones'], ['PAR', 'Pares']];
+const pendientes = () => VARS.filter(v => v.pend);
+function marcasTop(n) { const c = {}; VARS.forEach(v => { if (v.marca && v.marca !== 'Sin marca') c[v.marca] = (c[v.marca] || 0) + 1; }); const top = Object.entries(c).sort((a, b) => b[1] - a[1]).map(x => x[0]); return [...new Set(P.marcas.concat(top))].slice(0, n + Math.min(P.marcas.length, 4)); }
+function todasMarcas() { return [...new Set(P.marcas.concat(VARS.map(v => v.marca)))].filter(m => m && m !== 'Sin marca'); }
+function vNuevo() {
+  if (!can('nuevo')) return `<h1>Producto nuevo</h1><div class="card empty" style="font-size:17px">Tu usuario (<b>${esc(S.user.rol)}</b>) no registra productos nuevos.</div>`;
+  const N = S.nuevo ||= { nombre: '', top: 0, marca: '', otraMarca: false, qty: 1, u: 'UND', ean: '', ubic: '', dup: null };
+  if (N.ok) return `<section class="card" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 18px;text-align:center"><span style="width:104px;height:104px;border-radius:50%;background:var(--ve);color:#fff;display:grid;place-items:center">${ic('check', 56, 2.6)}</span><h1>¡Guardado!</h1><div style="font-size:19px"><b>${esc(N.ok.nombre)}</b> · llegaron ${nf(N.ok.qty)} ${esc(un(N.ok.u))}</div><div class="sub" style="font-size:17px;max-width:520px">Ya cuenta en el inventario. Quedó en <b>pendientes</b> para que el encargado le ponga el precio y lo demás cuando tenga tiempo.</div><button class="btn big b-ve" data-act="nuevootro">${ic('plus', 24, 2.4)}Recibir otro producto nuevo</button><button class="btn b-ol big" data-act="go" data-v="inicio">Volver al inicio</button></section>`;
+  const tops = Object.values(CAT).filter(c => !c.p), marcas = marcasTop(10), dup = N.dup && VBYID[N.dup];
+  if (!N.otraMarca && N.marca && !marcas.includes(N.marca)) marcas.unshift(N.marca);
+  const paso = (n, t, opt) => `<div class="row" style="gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:var(--az);color:#fff;display:grid;place-items:center;font-weight:700;flex:none">${n}</span><b style="font-size:19px">${t}</b>${opt ? '<span class="sub">(si lo sabes)</span>' : ''}</div>`;
+  return `<div class="row"><button class="back" data-act="go" data-v="inicio">${ic('left')}Volver</button><div class="grow"><h1>Llegó un producto nuevo</h1><div class="sub" style="font-size:16px">Solo llena lo que sepas. El precio y lo demás lo completa el encargado después.</div></div></div>
+  <section class="card" style="display:flex;flex-direction:column;gap:14px">${paso(1, '¿Qué producto es?')}
+    <input id="nnombre" data-in="nnombre" value="${esc(N.nombre)}" placeholder="Ej.: Martillo de goma 16 oz" autocomplete="off" aria-label="Nombre del producto" style="height:64px;border-radius:14px;border:2px solid var(--az);padding:0 16px;font-size:21px;font-weight:600">
+    <div class="row" style="gap:10px">${N.ean ? `<span class="pill p-ok" style="font-size:15px;padding:10px 14px">Código: ${esc(N.ean)}</span><button class="btn b-ghost" data-act="scanfor" data-t="nuevo">Escanear otra vez</button>` : `<button class="btn b-ol" data-act="scanfor" data-t="nuevo">${ic('scan', 22)}Escanear su código de barras (si tiene)</button>`}</div>
+    ${dup ? `<div class="card" style="background:var(--am2);color:var(--amd);font-weight:600;display:flex;flex-direction:column;gap:10px">Ese código ya es de: ${esc(dup.nombre)}. Si es el mismo producto, no lo crees de nuevo: regístralo como entrada.<button class="btn b-ve" data-act="newmov" data-t="ENTRADA" data-id="${dup.id}">${ic('up')}Registrar entrada de ${esc(dup.nombre)}</button></div>` : ''}</section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px">${paso(2, '¿Cuántas llegaron?')}
+    <div class="stepper"><button class="b-ol btn" data-act="nqty" data-d="-1" aria-label="Uno menos">−</button><div class="qty"><input id="nqtyin" data-in="nqty" inputmode="decimal" value="${N.qty}" aria-label="Cantidad que llegó"></div><button class="b-az btn" data-act="nqty" data-d="1" aria-label="Uno más">+</button></div>
+    <div class="row" style="gap:8px">${UNID.map(([k, t]) => `<button class="chip ${N.u === k ? 'on' : ''}" data-act="nu" data-u="${k}">${t}</button>`).join('')}</div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px">${paso(3, '¿De qué tipo es?', true)}
+    <div class="row" style="gap:8px">${tops.map(c => `<button class="chip ${N.top === c.id ? 'on' : ''}" data-act="ntop" data-c="${c.id}">${esc(c.n)}</button>`).join('')}</div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px">${paso(4, 'Marca', true)}
+    <div class="row" style="gap:8px">${marcas.map(m => `<button class="chip ${!N.otraMarca && N.marca === m ? 'on' : ''}" data-act="nmarca" data-m="${esc(m)}">${P.marcas.includes(m) ? '★ ' : ''}${esc(m)}</button>`).join('')}<button class="chip" style="${N.otraMarca ? 'background:var(--ve);color:#fff;border-color:var(--ve)' : 'border:2px solid #A9DCC2;color:var(--ved);font-weight:700'}" data-act="notra">${ic('plus', 18, 2.4)} Otra marca o marca nueva</button></div>
+    ${N.otraMarca ? (() => { const q = norm(N.marca.trim()), all = todasMarcas(), exacta = all.find(m => norm(m) === q), parecidas = q ? all.filter(m => norm(m).includes(q) && norm(m) !== q).slice(0, 6) : [];
+      return `<label class="field">Escribe el nombre de la marca<input id="nmarcain" data-in="nmarca" value="${esc(N.marca)}" placeholder="Ej.: Tramontina" autocomplete="off" style="height:60px;font-size:19px;font-weight:600;border:2px solid var(--ve)"></label>
+      ${parecidas.length ? `<div><div class="note" style="font-weight:600;padding-bottom:6px">¿Es alguna de estas? Tócala para usarla:</div><div class="row" style="gap:8px">${parecidas.map(m => `<button class="chip" data-act="nmarca" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>` : ''}
+      ${q ? (exacta ? `<span class="pill p-ok" style="font-size:15px;padding:8px 12px">✓ ${esc(exacta)} ya está en tus marcas</span>` : `<span class="pill p-ok" style="font-size:15px;padding:8px 12px;white-space:normal">✓ "${esc(N.marca.trim())}" es una marca nueva. Se guarda y aparecerá en esta lista la próxima vez.</span>`) : ''}`; })() : ''}
+    <label class="field" style="padding-top:4px">¿Dónde lo vas a poner? (si lo sabes)<input id="nubic" data-in="nubic" value="${esc(N.ubic)}" placeholder="Ej.: Anaquel 4, repisa de abajo"></label></section>
+  <div class="sum"><span class="grow sub" style="font-size:15px">${N.nombre.trim() ? 'Se guarda aunque falten datos. Queda en pendientes para completar.' : 'Escribe qué producto es para poder guardar.'}</span><button class="btn big b-ve" data-act="savenuevo" ${N.nombre.trim() ? '' : 'disabled'}>${ic('check', 24, 2.6)}Guardar producto</button></div>`;
+}
+function saveNuevo() {
+  const N = S.nuevo, id = 800000 + Date.now() % 100000 + Math.floor(Math.random() * 100), qty = Math.max(0, Number(N.qty) || 0);
+  const n = P.extra.filter(x => x.v.pend || String(x.v.sku).startsWith('NUE-')).length + 1;
+  const mk = N.marca.trim(), ex = todasMarcas().find(m => norm(m) === norm(mk));
+  if (mk && !ex) P.marcas.unshift(mk);
+  const p = { id, n: N.nombre.trim(), m: ex || mk || 'Sin marca', c: N.top || 0 };
+  const v = { id, pid: id, sku: 'NUE-' + String(n).padStart(4, '0'), ean: N.dup ? '' : N.ean, var: 'Estándar', u: N.u, costo: 0, precio: 0, s0: 0, min: 0, ubic: N.ubic.trim() || 'Por ubicar', pend: true, recibio: S.user.n, creado: nowStr() };
+  if (!CAT[0]) CAT[0] = { id: 0, n: 'Sin categoría', p: 0 };
+  P.extra.push({ prod: p, v, cat: N.top ? null : { id: 0, n: 'Sin categoría', p: 0 } });
+  if (qty > 0) P.movs.push({ t: nowStr(), tipo: 'ENTRADA', vid: id, q: qty, who: S.user.n, motivo: 'Producto nuevo recibido', obs: '', pv: 0, pc: 0 });
+  saveP(); build();
+  S.nuevo = { ok: { nombre: p.n, qty, u: N.u } }; render(); window.scrollTo(0, 0);
+}
+function vPendientes() {
+  const ps = pendientes();
+  if (!ps.length) return '';
+  return `<section class="card" style="display:flex;flex-direction:column;gap:10px;border:2px solid var(--am)"><div class="row"><h2 class="grow">Productos nuevos por completar <span class="pill p-am" style="vertical-align:middle">${ps.length}</span></h2></div><span class="sub" style="font-size:15px">Los registraron al recibir mercancía. Falta ponerles precio, costo y lo que haga falta.</span>
+  <div class="list">${ps.map(v => { const falta = [!(v.precio > 0) && 'precio', !(v.costo > 0) && 'costo', !v.ean && 'código', v.marca === 'Sin marca' && 'marca', !v.top && 'tipo'].filter(Boolean);
+    return `<button class="li" data-act="comp" data-id="${v.id}"><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">Llegaron ${nf(stock(v))} ${un(v.u)} · lo recibió ${esc(v.recibio || '—')} · ${v.creado ? cuando(v.creado) : ''}</span><span class="s" style="display:block;color:var(--amd);font-weight:600">Falta: ${falta.join(', ') || 'revisar y terminar'}</span></span><span class="btn b-az" style="height:46px">Completar</span></button>`; }).join('')}</div></section>`;
+}
+function vComp() {
+  const C = S.comp, v = VBYID[C.vid], dup = C.dup && VBYID[C.dup];
+  const tops = Object.values(CAT).filter(c => !c.p), subs = Object.values(CAT).filter(c => c.p && String(c.p) === String(C.top));
+  const inp = (id, lbl, val, pre, mode) => `<label class="field">${lbl}<span style="display:flex;align-items:center;gap:6px;height:56px;border:1px solid var(--ln);border-radius:12px;padding:0 14px;background:#fff">${pre ? `<b style="color:var(--mu);font-size:18px">${pre}</b>` : ''}<input id="cp-${id}" data-in="cp" data-f="${id}" inputmode="${mode || 'text'}" value="${esc(val)}" style="flex:1;border:0;outline:0;height:100%;font-size:19px;font-weight:700;padding:0"></span></label>`;
+  const margen = Number(C.precio) > 0 ? Math.round((1 - Number(C.costo) / Number(C.precio)) * 100) : null;
+  return `<div class="row"><div class="grow"><div class="sub">Completar producto nuevo · lo recibió ${esc(v.recibio || '—')}</div><h2 style="font-size:21px">${esc(C.nombre || v.nombre)}</h2></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  ${inp('nombre', 'Nombre del producto', C.nombre)}
+  <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    ${inp('precio', 'Precio de venta', C.precio, '$', 'numeric')}${inp('costo', 'Costo (lo que nos costó)', C.costo, '$', 'numeric')}
+    ${inp('marca', 'Marca (escríbela; si es nueva, se agrega)', C.marca).replace('data-f="marca"', 'data-f="marca" list="dlmarcas"')}<datalist id="dlmarcas">${todasMarcas().map(m => `<option value="${esc(m)}">`).join('')}</datalist>${inp('min', 'Stock mínimo (avisa al bajar de aquí)', C.min, '', 'numeric')}
+    <label class="field">Tipo<select data-in="cptop" style="height:56px"><option value="">Elige el tipo…</option>${tops.filter(c => c.id).map(c => `<option value="${c.id}" ${String(C.top) === String(c.id) ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select></label>
+    <label class="field">Subtipo<select data-in="cpsub" style="height:56px"><option value="">—</option>${subs.map(c => `<option value="${c.id}" ${String(C.sub) === String(c.id) ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select></label>
+    ${inp('ubic', 'Ubicación', C.ubic)}
+    <label class="field">Unidad<select data-in="cpu" style="height:56px">${UNID.map(([k, t]) => `<option value="${k}" ${C.u === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+  </div>
+  <div class="row" style="gap:10px"><span class="grow"><b style="display:block">Código de barras</b><span class="sub">${C.ean ? esc(C.ean) : 'Todavía no tiene'}</span></span><button class="btn b-ol" data-act="scanfor" data-t="comp">${ic('scan', 20)}${C.ean ? 'Cambiar' : 'Escanear'}</button></div>
+  <label class="field">O escribe el número del código<input id="cp-ean" data-in="cp" data-f="ean" inputmode="numeric" value="${esc(C.ean)}" placeholder="Ej.: 7701234567890"></label>
+  ${dup ? `<div class="card" style="background:var(--ro2);color:var(--rod);font-weight:600">Ese código ya lo tiene: ${esc(dup.nombre)}.</div>` : ''}
+  ${margen !== null ? `<div class="card" style="background:${margen < 10 ? 'var(--ro2)' : '#F7F8FA'};font-weight:600">Ganancia: ${money(Number(C.precio) - Number(C.costo))} por unidad (${margen}% del precio)</div>` : ''}
+  <div class="grid2" style="grid-template-columns:1fr 2fr;gap:10px"><button class="btn b-ol big" data-act="savecomp" data-fin="0">Guardar y seguir después</button><button class="btn b-ve big" data-act="savecomp" data-fin="1" ${Number(C.precio) > 0 && !dup ? '' : 'disabled'}>${ic('check', 24, 2.6)}Terminar producto</button></div>
+  ${Number(C.precio) > 0 ? '' : '<span class="note" style="text-align:center">Para terminarlo hace falta el precio de venta.</span>'}`;
+}
+function saveComp(fin) {
+  const C = S.comp, x = P.extra.find(e => e.v.id === C.vid); if (!x) return;
+  const top = Number(C.top) || 0, sub = Number(C.sub) || 0;
+  const mk = String(C.marca).trim(), ex = todasMarcas().find(m => norm(m) === norm(mk)); if (mk && !ex) P.marcas.unshift(mk);
+  x.prod.n = String(C.nombre).trim() || x.prod.n; x.prod.m = ex || mk || 'Sin marca'; x.prod.c = sub || top;
+  Object.assign(x.v, { precio: Number(C.precio) || 0, costo: Number(C.costo) || 0, min: Number(C.min) || 0, ubic: String(C.ubic).trim() || 'Por ubicar', u: C.u, ean: C.dup ? x.v.ean : String(C.ean || '').trim() });
+  if (fin) { x.v.pend = false; P.cambios.push({ t: nowStr(), vid: x.v.id, campo: 'precio', antes: 0, despues: x.v.precio, who: S.user.n, masivo: 'Producto nuevo completado' }); }
+  delete P.edits[x.v.id];
+  saveP(); build(); S.dlg = null; render();
+  toast(fin ? 'Listo: ' + x.prod.n + ' ya quedó completo.' : 'Guardado. Sigue en pendientes.');
 }
 
 /* ---------- productos ---------- */
@@ -304,15 +592,15 @@ function vProductos() {
 }
 function vFicha(v) {
   const s = stock(v), e = estado(v), pres = PRES[v.id] || [], mv = allMovs().filter(m => m.vid === v.id).slice(0, 5);
-  return `<div class="row"><div class="grow"><div class="sub">${esc(CAT[v.top]?.n || '')} › ${esc(CAT[v.sub]?.n || '')}</div><h2 style="font-size:22px">${esc(v.nombre)}</h2><div class="sub">${esc(v.marca)} · ${esc(v.sku)} · código ${esc(v.ean)}</div></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  return `<div class="row"><div class="grow"><div class="sub">${esc(CAT[v.top]?.n || '')} › ${esc(CAT[v.sub]?.n || '')}</div><h2 style="font-size:22px">${esc(v.nombre)}</h2><div class="sub">${esc(v.marca)} · ${esc(v.sku)} · ${v.ean ? 'código ' + esc(v.ean) : 'sin código de barras'}${v.pend ? ' · <span class="pill p-am">Pendiente</span>' : ''}</div></div><button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
   <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <div class="card kpi" style="background:#F7F8FA"><span>Disponible</span><b style="color:${e === 'OK' ? 'var(--ved)' : e === 'Agotado' ? 'var(--rod)' : 'var(--amd)'}">${nf(s)} ${un(v.u)}</b><small>${e === 'OK' ? 'Todo bien' : e}</small></div>
     <div class="card kpi" style="background:#F7F8FA"><span>Mínimo</span><b>${nf(v.min)} ${un(v.u)}</b><small>avisa al bajar de aquí</small></div>
     <div class="card kpi" style="background:#F7F8FA"><span>Precio de venta</span><b>${money(v.precio)}</b><small>${can('costos') ? 'costo ' + money(v.costo) : 'por ' + un(v.u)}</small></div>
-    <div class="card kpi" style="background:#F7F8FA"><span>Dónde está</span><b style="font-size:22px">${esc(v.ubic)}</b><small>${pres.length ? 'se compra por ' + esc(pres.map(p => p[0]).join(', ')) : '&nbsp;'}</small></div>
+    <div class="card kpi" style="background:#F7F8FA"><span>Dónde está</span><b style="font-size:18px;line-height:1.3">${esc(v.ubic)}</b><small>${pres.length ? 'se compra por ' + esc(pres.map(p => p[0]).join(', ')) : '&nbsp;'}</small></div>
   </div>
-  ${mv.length ? `<div><b>Últimos movimientos</b><div class="list">${mv.map(movRow).join('')}</div></div>` : ''}
-  <div class="grid3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="btn b-az big" style="padding:0 10px" data-act="newmov" data-t="SALIDA" data-id="${v.id}">${ic('down')}Salida</button><button class="btn b-ve big" style="padding:0 10px" data-act="newmov" data-t="ENTRADA" data-id="${v.id}">${ic('up')}Entrada</button><button class="btn b-ol big" style="padding:0 10px" data-act="newmov" data-t="AJUSTE" data-id="${v.id}">Ajuste</button></div>`;
+  ${mv.length ? `<div><b>Últimos movimientos</b><div class="list">${mv.map(m => movRow(m)).join('')}</div></div>` : ''}
+  <div class="grid3" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="btn b-az big" style="padding:0 10px" data-act="newmov" data-t="SALIDA" data-id="${v.id}">${ic('down')}Salida</button><button class="btn b-ve big" style="padding:0 10px" data-act="newmov" data-t="ENTRADA" data-id="${v.id}">${ic('up')}Entrada</button><button class="btn b-ol big" style="padding:0 10px" data-act="newmov" data-t="AJUSTE" data-id="${v.id}">Ajuste</button></div>${v.pend ? `<div class="card" style="background:var(--am2);color:var(--amd);font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="grow">Producto nuevo pendiente por completar (falta precio u otros datos).</span>${can('precios') ? `<button class="btn b-az" data-act="comp" data-id="${v.id}">Completar ahora</button>` : ''}</div>` : ''}<div class="row" style="gap:8px;justify-content:center">${can('ubic') ? `<button class="btn b-ghost" data-act="ubic" data-id="${v.id}">${ic('box', 20)}Cambiar ubicación</button><button class="btn b-ghost" data-act="eaned" data-id="${v.id}">${ic('scan', 20)}${v.ean ? 'Cambiar código de barras' : 'Agregar código de barras'}</button>` : ''}${can('precios') ? `<button class="btn b-ghost" data-act="edit" data-id="${v.id}">${ic('tag', 20)}Cambiar precio, costo o mínimo</button>` : ''}</div>`;
 }
 
 /* ---------- movimientos ---------- */
@@ -322,7 +610,7 @@ function vMov() {
   if (!S.mov) {
     return `<div class="row"><h1 class="grow">Movimientos</h1></div>
     <div class="grid3"><button class="act" style="background:var(--az)" data-act="newmov" data-t="SALIDA"><i>${ic('down', 26, 2.4)}</i>Registrar salida</button><button class="act" style="background:var(--ve)" data-act="newmov" data-t="ENTRADA"><i>${ic('up', 26, 2.4)}</i>Registrar entrada</button><button class="act" style="background:#fff;color:var(--az);border:2px solid #C9D6E6" data-act="newmov" data-t="AJUSTE"><i style="background:var(--az2)">${ic('swap', 24)}</i>Hacer un ajuste</button></div>
-    <section class="card"><h2 style="padding-bottom:6px">Historial</h2><div class="list">${allMovs().slice(0, 40).map(movRow).join('')}</div></section>`;
+    <section class="card"><div class="row" style="padding-bottom:6px"><h2 class="grow">Últimos movimientos</h2><button class="btn b-ol" style="height:44px" data-act="go" data-v="hist">${ic('clock', 18)}Historial por fecha</button></div><div class="list">${allMovs().slice(0, 40).map(m => movRow(m)).join('')}</div></section>`;
   }
   const M = S.mov, T = M.tipo, perm = can(T);
   const head = `<div class="row"><button class="back" data-act="cancelmov">${ic('left')}Volver</button><h1 class="grow">Registrar ${T === 'SALIDA' ? 'salida' : T === 'ENTRADA' ? 'entrada' : 'ajuste'}</h1>
@@ -331,7 +619,7 @@ function vMov() {
   if (!M.vid) {
     const res = search(M.q, VARS, 30);
     return head + `<div class="sub" style="font-size:16px"><b style="color:var(--ink)">Paso 1 de 2:</b> ¿Qué producto es? Búscalo o escanéalo.</div>${searchBox('qmov', 'Escribe el nombre o el código', M.q)}
-    <section class="card" style="padding:6px 18px"><div class="list">${res.map(v => `<button class="li" data-act="pickmov" data-id="${v.id}"><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${esc(v.marca)} · ${esc(v.ubic)}</span></span><b style="white-space:nowrap">${nf(stock(v))} ${un(v.u)}</b></button>`).join('') || '<div class="empty">No encontramos ese producto.</div>'}</div></section>`;
+    <section class="card" style="padding:6px 18px"><div class="list">${res.map(v => `<button class="li" data-act="pickmov" data-id="${v.id}"><span class="grow"><span class="t">${esc(v.nombre)}</span><span class="s">${esc(v.marca)} · ${esc(v.ubic)}</span></span><b style="white-space:nowrap">${nf(stock(v))} ${un(v.u)}</b></button>`).join('') || '<div class="empty">No encontramos ese producto.</div>'}</div></section>${can('nuevo') && M.q ? `<button class="btn b-ol big" data-act="nuevo">${ic('plus', 22)}¿No está? Registrarlo como producto nuevo</button>` : ''}`;
   }
   const v = VBYID[M.vid], s = stock(v), pres = PRES[v.id] || [], fac = M.pres >= 0 ? pres[M.pres][1] : 1;
   const tot = Math.round(M.qty * fac * 100) / 100, sign = T === 'SALIDA' ? -1 : T === 'ENTRADA' ? 1 : M.dir;
@@ -363,7 +651,7 @@ function saveMov() {
   const M = S.mov, v = VBYID[M.vid], pres = PRES[v.id] || [], fac = M.pres >= 0 ? pres[M.pres][1] : 1, tot = Math.round(M.qty * fac * 100) / 100;
   const tipo = M.tipo === 'AJUSTE' ? (M.dir > 0 ? 'AJUSTE_POSITIVO' : 'AJUSTE_NEGATIVO') : M.tipo;
   if (!(tot > 0) || (SIGN[tipo] < 0 && tot > stock(v))) return;
-  P.movs.push({ t: nowStr(), tipo, vid: v.id, q: tot, who: S.user.n, motivo: M.motivo + (M.obs ? ' · ' + M.obs : '') }); saveP();
+  P.movs.push({ t: nowStr(), tipo, vid: v.id, q: tot, who: S.user.n, motivo: M.motivo, obs: M.obs || '', pv: v.precio, pc: v.costo }); saveP();
   S.mov = null; S.view = 'inicio';
   toast(`${tipo === 'SALIDA' ? 'Salida' : tipo === 'ENTRADA' ? 'Entrada' : 'Ajuste'} registrada: ${nf(tot)} ${un(v.u)} de ${v.nombre}. Quedan ${nf(stock(v))}.`, true);
 }
@@ -377,13 +665,14 @@ function vScan() {
     <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="btn b-az big" data-act="newmov" data-t="SALIDA" data-id="${v.id}">${ic('down')}Registrar salida</button><button class="btn b-ve big" data-act="newmov" data-t="ENTRADA" data-id="${v.id}">${ic('up')}Registrar entrada</button></div>
     <div class="row"><button class="btn b-ol grow" data-act="ficha" data-id="${v.id}">Ver ficha</button><button class="btn b-gr grow" data-act="scan">Escanear otro</button></div>`; }
   const live = sc.live;
-  return `<div class="row"><h2 class="grow" style="font-size:22px">Escanear código</h2>${live && CAM.torch ? `<button class="btn ${CAM.light ? 'b-az' : 'b-ol'}" style="height:46px" data-act="torch">Linterna</button>` : ''}<button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
+  return `${S.scanFor ? '<div class="pill p-az" style="font-size:15px;padding:8px 12px;align-self:flex-start">Escanea el código del producto para guardarlo</div>' : ''}<div class="row"><h2 class="grow" style="font-size:22px">Escanear código</h2>${live && CAM.torch ? `<button class="btn ${CAM.light ? 'b-az' : 'b-ol'}" style="height:46px" data-act="torch">Linterna</button>` : ''}<button class="back" data-act="close" aria-label="Cerrar">${ic('x', 20)}</button></div>
   ${live ? `<div class="cambox" id="camslot"><div class="camframe"></div><div class="camline"></div><div class="camtip">${CAM.ready ? 'Apunta al código de barras' : 'Abriendo la cámara…'}</div></div>
   <div class="note" style="text-align:center">Lo leemos solo, no tienes que tocar nada.</div>`
   : `<button data-act="camera" style="border:3px dashed #8FB2DC;border-radius:22px;background:#F4F8FD;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink)">
     <span style="width:84px;height:84px;border-radius:22px;background:var(--az);color:#fff;display:grid;place-items:center">${ic('cam', 44, 1.8)}</span>
     <b style="font-size:21px">${sc.busy ? 'Leyendo el código…' : 'Tomar foto del código de barras'}</b><span class="sub" style="font-size:15px">${sc.camErr ? esc(sc.camErr) : 'Se abre la cámara. Acerca el código y toma la foto.'}</span></button>`}
   ${sc.err ? `<div class="pill p-ro" style="font-size:15px;padding:10px 14px;white-space:normal">${esc(sc.err)}</div>` : ''}
+  ${sc.err && sc.code && !S.scanFor && can('nuevo') ? `<button class="btn b-ve big" data-act="nuevocod" data-c="${esc(sc.code)}">${ic('plus', 24, 2.4)}Es un producto nuevo: registrarlo</button>` : ''}
   <label class="field">¿No lee? Escribe el número que está debajo de las barras<div class="row" style="flex-wrap:nowrap"><input id="eanin" data-in="eanin" inputmode="numeric" value="${esc(sc.code || '')}" placeholder="Ej.: 7700070018396" style="flex:1"><button class="btn b-az" data-act="eanok">Buscar</button></div></label>
   ${live ? '<button class="btn b-ghost" data-act="camera">Prefiero tomar una foto</button>' : ''}`;
 }
@@ -416,9 +705,10 @@ async function loop() {
     } catch (e) {}
     if (code && code !== CAM.last) {
       CAM.last = code;
+      if (S.scanFor) { gotCode(code); return; }
       const hit = VARS.find(x => x.ean === code);
       if (hit) { try { navigator.vibrate && navigator.vibrate(120); } catch (e) {} stopCam(); foundCode(code); return; }
-      S.scan.err = 'Leímos el código ' + code + ', pero no está en el inventario.'; render();
+      S.scan.err = 'Leímos el código ' + code + ', pero no está en el inventario.'; S.scan.code = code; render();
     }
   }
   CAM.timer = setTimeout(loop, 180);
@@ -456,7 +746,7 @@ function vConteo() {
     return `<h1>Conteo físico</h1><div class="sub" style="font-size:16px">Elige qué vas a contar. Puedes hacerlo por partes: una sección a la vez.</div>
     ${Object.values(CAT).filter(c => !c.p).map(t => { const ss = subs.filter(x => x.c.p === t.id); return ss.length ? `<section class="card"><h2 style="padding-bottom:10px">${esc(t.n)}</h2><div class="row" style="gap:8px">${ss.map(x => `<button class="chip" data-act="startconteo" data-c="${x.c.id}">${esc(x.c.n)} · ${x.n}</button>`).join('')}</div></section>` : ''; }).join('')}`;
   }
-  const rows = VARS.filter(v => v.sub === C.sub).sort((a, b) => a.ubic.localeCompare(b.ubic));
+  const rows = VARS.filter(v => v.sub === C.sub).sort((a, b) => String(a.ubic).localeCompare(String(b.ubic), 'es', { numeric: true }));
   const done = rows.filter(v => C.c[v.id] !== undefined && C.c[v.id] !== ''), dif = done.filter(v => Number(C.c[v.id]) !== stock(v));
   if (C.review) {
     return `<div class="row"><button class="back" data-act="noreview">${ic('left')}Seguir contando</button><h1 class="grow">Revisa las diferencias</h1></div>
@@ -505,7 +795,7 @@ function vPedido() {
   const items = byProv[Pd.prov]; let total = 0; const lines = [];
   const rows = items.map(({ v, s }) => { const sg = sugerido(v), n = Pd.q[v.id] ?? sg.n, on = !Pd.off[v.id], val = n * sg.f * v.costo; if (on) { total += val; lines.push('• ' + v.nombre + ': ' + n + ' ' + (sg.f > 1 ? sg.lbl.replace(/ x.*/, '').toLowerCase() + (n > 1 ? 's' : '') + ' (' + sg.lbl.replace(/^[^x]*x/, 'x') + ')' : sg.lbl)); }
     return `<div class="li" style="flex-wrap:wrap;${on ? '' : 'opacity:.5'}"><button data-act="ptog" data-id="${v.id}" role="checkbox" aria-checked="${on}" aria-label="Incluir ${esc(v.nombre)}" style="width:40px;height:40px;border-radius:10px;flex:none;font-weight:700;font-size:18px;${on ? 'border:0;background:var(--az);color:#fff' : 'border:2px solid #C9D6E6;background:#fff;color:#fff'}">✓</button><span class="grow" style="flex-basis:220px"><span class="t">${esc(v.nombre)}</span><span class="s" style="font-weight:600;color:${s <= 0 ? 'var(--rod)' : 'var(--amd)'}">${s <= 0 ? 'Agotado' : 'Quedan ' + nf(s) + ' ' + un(v.u)} · mínimo ${nf(v.min)}</span></span>
-      <span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn b-ol" style="width:48px;padding:0;font-size:22px" data-act="pq" data-id="${v.id}" data-d="-1" aria-label="Menos">−</button><span style="min-width:96px;text-align:center;line-height:1.15"><b style="font-size:19px;display:block">${n}</b><small class="note">${esc(sg.f > 1 ? sg.lbl : sg.lbl)}</small></span><button class="btn b-az" style="width:48px;padding:0;font-size:22px" data-act="pq" data-id="${v.id}" data-d="1" aria-label="Más">+</button></span><b style="width:120px;text-align:right">${money(val)}</b></div>`; }).join('');
+      <span class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn b-ol" style="width:48px;padding:0;font-size:22px" data-act="pq" data-id="${v.id}" data-d="-1" aria-label="Menos">−</button><span style="min-width:96px;text-align:center;line-height:1.15"><b style="font-size:19px;display:block">${n}</b><small class="note">${esc(sg.f > 1 ? sg.lbl : sg.lbl)}</small></span><button class="btn b-az" style="width:48px;padding:0;font-size:22px" data-act="pq" data-id="${v.id}" data-d="1" aria-label="Más">+</button></span><b style="min-width:100px;margin-left:auto;text-align:right">${money(val)}</b></div>`; }).join('');
   const msg = `Hola, buenas. Le escribe ${S.user.n} de ${D.negocio}.\nQuisiera hacer este pedido de ${Pd.prov}:\n\n${lines.join('\n')}\n\nQuedo atento a la confirmación y la fecha de entrega. ¡Gracias!`;
   S.waMsg = msg; S.waLink = 'https://wa.me/' + (P.wa || '') + '?text=' + encodeURIComponent(msg);
   return `<div class="row"><div class="grow"><h1>Pedido sugerido</h1><div class="sub">Lo armamos con lo agotado y lo que está bajo el mínimo. Revisa y envía.</div></div></div>
@@ -518,7 +808,7 @@ function vPedido() {
 }
 
 /* ---------- importar ---------- */
-const SYN = { sku: ['cod', 'codigo', 'sku', 'ref', 'referencia', 'item', 'codigo interno'], ean: ['cod barras', 'codigo de barras', 'barras', 'ean', 'upc', 'barcode'], nombre: ['descripcion', 'nombre', 'producto', 'articulo', 'detalle'], marca: ['marca', 'fabricante'], cat: ['linea', 'categoria', 'grupo', 'familia', 'seccion'], u: ['u/m', 'um', 'unidad', 'und', 'medida', 'unidad de medida'], q: ['cant', 'cantidad', 'existencia', 'existencias', 'stock', 'saldo', 'inventario'], min: ['min', 'minimo', 'stock minimo', 'stock min'], costo: ['costo', 'costo unit', 'costo unitario', 'precio compra'], precio: ['p. venta', 'p venta', 'precio', 'precio venta', 'pvp', 'precio de venta'], ubic: ['ubic', 'ubicacion', 'estante', 'pasillo', 'bodega'] };
+const SYN = { sku: ['cod', 'codigo', 'sku', 'ref', 'referencia', 'item', 'codigo interno'], ean: ['cod barras', 'codigo de barras', 'barras', 'ean', 'upc', 'barcode'], nombre: ['descripcion', 'nombre', 'producto', 'articulo', 'detalle'], marca: ['marca', 'fabricante'], cat: ['linea', 'categoria', 'grupo', 'familia', 'seccion'], u: ['u/m', 'um', 'unidad', 'und', 'medida', 'unidad de medida'], q: ['cant', 'cantidad', 'existencia', 'existencias', 'stock', 'saldo', 'inventario'], min: ['min', 'minimo', 'stock minimo', 'stock min'], costo: ['costo', 'costo unit', 'costo unitario', 'precio compra'], precio: ['p. venta', 'p venta', 'precio', 'precio venta', 'pvp', 'precio de venta'], ubic: ['ubic', 'ubicacion', 'ubicación', 'estante', 'pasillo', 'bodega', 'anaquel', 'repisa', 'lugar', 'localizacion', 'donde esta'] };
 const FIELD = { sku: 'Código interno (SKU)', ean: 'Código de barras', nombre: 'Nombre del producto', marca: 'Marca', cat: 'Categoría', u: 'Unidad de medida', q: 'Cantidad actual', min: 'Stock mínimo', costo: 'Costo', precio: 'Precio de venta', ubic: 'Ubicación', '': 'No usar esta columna' };
 function autoMap(h) { const k = norm(h).replace(/[.:#]/g, ' ').replace(/\s+/g, ' ').trim(); let best = ''; for (const [f, ws] of Object.entries(SYN)) for (const w of ws) { const ww = norm(w).replace(/[.:#]/g, ' ').trim(); if (k === ww) return f; if (!best && (k.startsWith(ww + ' ') || k === ww.split(' ')[0])) best = f; } return best; }
 function sampleSheet() {
@@ -536,7 +826,7 @@ async function readFile(f) {
     setSheet({ name: f.name, head: aoa[0].map(String), rows: aoa.slice(1) });
   } catch (e) { S.imp = { step: 1, err: 'No pudimos leer ese archivo. Revisa que sea un Excel o CSV con una fila de títulos arriba.' }; render(); }
 }
-function setSheet(sh) { S.imp = { step: 2, sh, map: sh.head.map(autoMap), fix: [true, true, true] }; render(); }
+function setSheet(sh) { S.imp = { step: 2, sh, map: sh.head.map(autoMap), fix: [true, true, true, true, true, true] }; render(); }
 function impRows() {
   const I = S.imp, col = f => I.map.indexOf(f), get = (r, f) => col(f) >= 0 ? String(r[col(f)] ?? '').trim() : '';
   const num = s => { s = String(s).replace(/[$\s]/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(',', '.'); const n = parseFloat(s); return isNaN(n) ? 0 : n; };
@@ -545,42 +835,48 @@ function impRows() {
 function vImportar() {
   if (!can('importar')) return `<h1>Importar Excel</h1><div class="card empty">Tu usuario (${esc(S.user.rol)}) no puede cargar productos.</div>`;
   const I = S.imp || { step: 1 };
-  const step = (n, t) => `<div style="height:60px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 16px;${I.step > n || I.done ? 'background:var(--ve2);color:var(--ved)' : I.step === n ? 'background:var(--az);color:#fff' : 'background:#fff;color:var(--mu)'}"><span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;${I.step > n || I.done ? 'background:var(--ve);color:#fff' : I.step === n ? 'background:#fff;color:var(--az)' : 'border:2px solid #C9D6E6'}">${I.step > n || I.done ? '✓' : n}</span><b>${t}</b></div>`;
+  const step = (n, t) => `<div class="step" style="${I.step > n || I.done ? 'background:var(--ve2);color:var(--ved)' : I.step === n ? 'background:var(--az);color:#fff' : 'background:#fff;color:var(--mu)'}"><span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;${I.step > n || I.done ? 'background:var(--ve);color:#fff' : I.step === n ? 'background:#fff;color:var(--az)' : 'border:2px solid #C9D6E6'}">${I.step > n || I.done ? '✓' : n}</span><b>${t}</b></div>`;
   let body = '';
-  if (I.step === 1) body = `<div class="grid2" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+  if (I.step === 1) body = `<div class="impgrid">
     <button data-act="pickfile" style="border:3px dashed #8FB2DC;border-radius:22px;background:#fff;padding:36px 18px;display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--ink)"><span style="width:96px;height:96px;border-radius:24px;background:var(--ve2);color:var(--ve);display:grid;place-items:center">${ic('file', 52, 1.8)}</span><b style="font-size:24px">${I.busy ? 'Leyendo tu archivo…' : 'Toca aquí para elegir tu archivo'}</b><span class="sub" style="font-size:16px;max-width:460px">Sirve el Excel que ya usas (.xlsx, .xls), CSV o texto. Puede venir de la tablet, del correo o de Drive.</span><span class="btn b-az big">${ic('up', 24, 2.4)}Elegir archivo</span></button>
     <div style="display:flex;flex-direction:column;gap:14px"><section class="card" style="display:flex;flex-direction:column;gap:10px"><b>No te preocupes por el formato</b><span class="sub" style="font-size:15px">Tus columnas pueden llamarse como quieras ("Cód.", "Cant.", "Descripción"…). Antes de guardar te mostramos todo.</span></section>
     <section class="card" style="display:flex;flex-direction:column;gap:10px"><b>¿Quieres probar ya?</b><span class="sub" style="font-size:15px">Usa un Excel de ejemplo con 400 productos y nombres de columnas desordenados.</span><button class="btn b-ol" data-act="sample">Usar archivo de ejemplo</button></section></div></div>
     ${I.err ? `<div class="card" style="background:var(--ro2);color:var(--rod);font-weight:600">${esc(I.err)}</div>` : ''}`;
   if (I.step === 2) { const ok = I.map.filter(Boolean).length, need = I.map.includes('nombre') || I.map.includes('sku');
     body = `<div class="card row"><span style="color:var(--ve)">${ic('file', 26)}</span><b>${esc(I.sh.name)}</b><span class="sub">${I.sh.rows.length} filas</span><span class="grow"></span><span class="pill p-ok" style="font-size:14px;padding:8px 12px">Reconocimos ${ok} de ${I.sh.head.length} columnas solas</span></div>
-    <section class="card" style="padding:4px 14px"><table><thead><tr><th>En tu archivo</th><th>Ejemplo</th><th>Se guarda como</th></tr></thead><tbody>${I.sh.head.map((h, i) => `<tr><td><b>${esc(h)}</b></td><td style="color:var(--mu);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(I.sh.rows[0][i])}</td><td><select data-in="map" data-i="${i}" aria-label="Dato para la columna ${esc(h)}" style="height:44px;border-radius:10px;border:1px solid var(--ln);padding:0 8px;font-weight:600;width:100%;max-width:280px;${I.map[i] ? '' : 'color:var(--mu)'}">${Object.entries(FIELD).map(([k, t]) => `<option value="${k}" ${I.map[i] === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></section>
+    <section class="card" style="padding:4px 14px"><table><thead><tr><th>En tu archivo</th><th class="hide-sm">Ejemplo</th><th>Se guarda como</th></tr></thead><tbody>${I.sh.head.map((h, i) => `<tr><td><b>${esc(h)}</b></td><td class="hide-sm" style="color:var(--mu);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(I.sh.rows[0][i])}</td><td><select data-in="map" data-i="${i}" aria-label="Dato para la columna ${esc(h)}" style="height:44px;border-radius:10px;border:1px solid var(--ln);padding:0 8px;font-weight:600;width:100%;max-width:280px;${I.map[i] ? '' : 'color:var(--mu)'}">${Object.entries(FIELD).map(([k, t]) => `<option value="${k}" ${I.map[i] === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></section>
     <div class="sum"><span class="grow sub" style="font-size:15px">${need ? 'Si alguna no corresponde, tócala y elige otra. Si está bien, continúa.' : 'Falta indicar cuál columna es el nombre o el código del producto.'}</span><button class="btn b-ol" data-act="imp1">Cambiar archivo</button><button class="btn big b-az" data-act="imp3" ${need ? '' : 'disabled'}>Todo bien, continuar →</button></div>`; }
   if (I.step === 3) { const rs = impRows(), skus = new Set(VARS.map(v => v.sku)), nuevos = rs.filter(r => !skus.has(r.sku)).length, upd = rs.length - nuevos;
     const lower = rs.filter(r => r.u !== r.u.toUpperCase()).length, upper = rs.filter(r => r.nombre && r.nombre === r.nombre.toUpperCase() && /[A-Z]/.test(r.nombre)).length, zero = rs.filter(r => r.q <= 0).length;
+    const exs = rs.map(r => [r, r.sku && VARS.find(v => v.sku === r.sku)]).filter(x => x[1]);
+    const cEan = exs.filter(([r, v]) => r.ean && r.ean !== v.ean).length, cUb = exs.filter(([r, v]) => r.ubic && r.ubic !== '—' && r.ubic !== v.ubic).length, cPr = exs.filter(([r, v]) => (r.precio > 0 && r.precio !== v.precio) || (r.costo > 0 && r.costo !== v.costo) || (I.map.includes('min') && r.min !== v.min)).length;
     const n = I.fix[2] ? rs.length : rs.length - zero, val = rs.reduce((a, r) => a + r.q * r.costo, 0), cats = new Set(rs.map(r => r.cat)).size;
     if (I.done) body = `<section class="card" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 18px;text-align:center"><span style="width:104px;height:104px;border-radius:50%;background:var(--ve);color:#fff;display:grid;place-items:center">${ic('check', 56, 2.6)}</span><h1>¡Listo! Cargamos ${I.done.n} productos</h1><div class="sub" style="font-size:17px">${I.done.nuevos} nuevos y ${I.done.upd} actualizados. Ya puedes buscarlos, venderlos y contarlos.</div><button class="btn big b-az" data-act="go" data-v="productos">Ver mis productos</button><button class="btn b-ghost" data-act="undoimp" style="color:var(--rod)">Deshacer esta carga</button></section>`;
     else body = `<div class="grid4"><div class="card kpi" style="border-top:4px solid var(--az)"><span>Productos a cargar</span><b>${n}</b><small>${nuevos} nuevos · ${upd} ya existían</small></div><div class="card kpi"><span>Categorías</span><b>${cats}</b></div><div class="card kpi"><span>Marcas</span><b>${new Set(rs.map(r => r.marca)).size}</b></div><div class="card kpi"><span>Valor del inventario</span><b>${moneyM(val)}</b><small>a costo</small></div></div>
-    <section class="card"><h2 style="padding-bottom:6px">Lo arreglamos por ti (puedes cambiarlo)</h2><div class="list">${[['Unidades escritas de varias formas', lower + ' filas tenían la unidad en minúscula. Las dejamos todas igual (UND, M, KG…).', 'Corregir', 'Dejar así'], ['Nombres en MAYÚSCULAS', upper + ' productos venían en mayúsculas. Los pasamos a formato normal para que se lean mejor.', 'Corregir', 'Dejar así'], ['Productos con cantidad 0', zero + ' productos no tienen existencias. Se cargan como agotados para que no se te olviden.', 'Cargar', 'No cargar']].map((a, i) => `<div class="li"><span class="grow"><b style="display:block">${a[0]}</b><span class="s">${a[1]}</span></span><button data-act="fix" data-i="${i}" role="switch" aria-checked="${I.fix[i]}" aria-label="${a[0]}" style="width:66px;height:38px;border-radius:999px;border:0;padding:4px;display:flex;flex:none;${I.fix[i] ? 'background:var(--ve);justify-content:flex-end' : 'background:#C9D1DA;justify-content:flex-start'}"><span style="width:30px;height:30px;border-radius:50%;background:#fff"></span></button><b style="width:84px">${I.fix[i] ? a[2] : a[3]}</b></div>`).join('')}</div></section>
+    <section class="card"><h2 style="padding-bottom:6px">Lo arreglamos por ti (puedes cambiarlo)</h2><div class="list">${[['Unidades escritas de varias formas', lower + ' filas tenían la unidad en minúscula. Las dejamos todas igual (UND, M, KG…).', 'Corregir', 'Dejar así'], ['Nombres en MAYÚSCULAS', upper + ' productos venían en mayúsculas. Los pasamos a formato normal para que se lean mejor.', 'Corregir', 'Dejar así'], ['Productos con cantidad 0', zero + ' productos no tienen existencias. Se cargan como agotados para que no se te olviden.', 'Cargar', 'No cargar'], ['Ubicaciones distintas', cUb + ' productos que ya existían traen otra ubicación en el archivo. Se actualizan con la del Excel.', 'Actualizar', 'Dejar las de la app'], ['Precios, costos o mínimos distintos', cPr + ' productos que ya existían traen otros valores en el archivo. Se actualizan con los del Excel.', 'Actualizar', 'Dejar los de la app'], ['Códigos de barras nuevos o distintos', cEan + ' productos que ya existían traen otro código de barras en el archivo. Se guardan los del Excel.', 'Actualizar', 'Dejar los de la app']].map((a, i) => i > 2 && !([0, 0, 0, cUb, cPr, cEan][i]) ? '' : `<div class="li fixrow"><span class="grow"><b style="display:block">${a[0]}</b><span class="s">${a[1]}</span></span><button data-act="fix" data-i="${i}" role="switch" aria-checked="${I.fix[i]}" aria-label="${a[0]}" style="width:66px;height:38px;border-radius:999px;border:0;padding:4px;display:flex;flex:none;${I.fix[i] ? 'background:var(--ve);justify-content:flex-end' : 'background:#C9D1DA;justify-content:flex-start'}"><span style="width:30px;height:30px;border-radius:50%;background:#fff"></span></button><b style="width:92px">${I.fix[i] ? a[2] : a[3]}</b></div>`).join('')}</div></section>
     <div class="sum"><span class="grow sub" style="font-size:15px">Las cantidades entran como saldo con fecha de hoy. Podrás deshacer la carga si algo no cuadra.</span><button class="btn big b-ve" data-act="doimport">${ic('check', 24, 2.6)}Cargar ${n} productos</button></div>`; }
-  return `<div class="row"><h1 class="grow">Cargar productos desde Excel</h1>${P.empty && !VARS.length ? '<span class="pill p-am">Inventario vacío</span>' : ''}</div><div class="grid3">${step(1, 'Elige tu archivo')}${step(2, 'Revisa las columnas')}${step(3, 'Confirma y carga')}</div>${body}`;
+  return `<div class="row"><h1 class="grow">Cargar productos desde Excel</h1>${P.empty && !VARS.length ? '<span class="pill p-am">Inventario vacío</span>' : ''}</div><div class="steps">${step(1, 'Elige tu archivo')}${step(2, 'Revisa las columnas')}${step(3, 'Confirma y carga')}</div>${body}`;
 }
 function cap(s) { return s.toLowerCase().replace(/(^|[\s(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }
 function doImport() {
   const I = S.imp; let rs = impRows(); if (!I.fix[2]) rs = rs.filter(r => r.q > 0);
-  const before = JSON.stringify(P.extra), movsLen = P.movs.length, skus = new Map(VARS.map(v => [v.sku, v])); let nuevos = 0, upd = 0, pid = 900000 + P.extra.length * 10, cid = 90000;
+  const before = JSON.stringify(P.extra), edits = JSON.stringify(P.edits), cambiosLen = P.cambios.length, movsLen = P.movs.length, skus = new Map(VARS.map(v => [v.sku, v])); let nuevos = 0, upd = 0, pid = 900000 + P.extra.length * 10, cid = 90000;
   const catBy = new Map(Object.values(CAT).filter(c => c.p).map(c => [norm(c.n), c]));
   for (const r of rs) {
     const ex = r.sku && skus.get(r.sku);
     const u = I.fix[0] ? r.u.toUpperCase() : r.u, nombre = I.fix[1] && r.nombre === r.nombre.toUpperCase() ? cap(r.nombre) : r.nombre;
-    if (ex) { upd++; const d = Math.round((r.q - stock(ex)) * 100) / 100; if (d) P.movs.push({ t: nowStr(), tipo: d > 0 ? 'AJUSTE_POSITIVO' : 'AJUSTE_NEGATIVO', vid: ex.id, q: Math.abs(d), who: S.user.n, motivo: 'Importación de Excel' }); continue; }
+    if (ex) { upd++; const d = Math.round((r.q - stock(ex)) * 100) / 100; if (d && I.map.includes('q')) P.movs.push({ t: nowStr(), tipo: d > 0 ? 'AJUSTE_POSITIVO' : 'AJUSTE_NEGATIVO', vid: ex.id, q: Math.abs(d), who: S.user.n, motivo: 'Importación de Excel' });
+      if (I.fix[3] && r.ubic && r.ubic !== '—') setCampo(ex, 'ubic', r.ubic, 'Importación de Excel');
+      if (I.fix[5] && r.ean && r.ean !== ex.ean && !eanDe(r.ean, ex.id)) setCampo(ex, 'ean', r.ean, 'Importación de Excel');
+      if (I.fix[4]) { if (r.precio > 0) setCampo(ex, 'precio', r.precio, 'Importación de Excel'); if (r.costo > 0) setCampo(ex, 'costo', r.costo, 'Importación de Excel'); if (I.map.includes('min')) setCampo(ex, 'min', r.min, 'Importación de Excel'); }
+      continue; }
     nuevos++;
     let c = catBy.get(norm(r.cat)); let catObj = null;
     if (!c) { c = { id: cid++, n: r.cat || 'Sin categoría', p: 0 }; catBy.set(norm(r.cat), c); catObj = c; }
     const p = { id: pid++, n: nombre || r.sku, m: r.marca, c: c.id }, v = { id: p.id, pid: p.id, sku: r.sku || 'IMP-' + p.id, ean: r.ean, var: 'Estándar', u, costo: r.costo, precio: r.precio, s0: r.q, min: r.min, ubic: r.ubic };
     P.extra.push({ prod: p, v, cat: catObj });
   }
-  P.lastImport = { before, movsLen };
+  P.lastImport = { before, movsLen, edits, cambiosLen };
   saveP(); build(); I.done = { n: rs.length, nuevos, upd }; render();
 }
 
@@ -604,8 +900,14 @@ function vAjustes() {
 function vDlg() {
   let inner = '';
   if (S.dlg === 'ficha') inner = vFicha(VBYID[S.sel]);
+  else if (S.dlg === 'hoy') inner = vHoy();
+  else if (S.dlg === 'movdet') inner = vMovDet(findMov(S.movk) || {});
+  else if (S.dlg === 'edit') inner = vEdit();
+  else if (S.dlg === 'ubic') inner = vUbic();
+  else if (S.dlg === 'ean') inner = vEanDlg();
+  else if (S.dlg === 'comp') inner = vComp();
   else if (S.dlg === 'scan') inner = vScan();
-  else if (S.dlg === 'mas') inner = `<div class="row"><h2 class="grow">Más opciones</h2><button class="back" data-act="close">${ic('x', 20)}</button></div>${[['conteo', 'count', 'Conteo físico'], ['reportes', 'chart', 'Reportes'], ['importar', 'file', 'Importar Excel'], ['ajustes', 'gear', 'Ajustes de la demo']].map(n => `<button class="btn b-ol big" style="justify-content:flex-start" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}<button class="btn b-gr big" data-act="lock">${ic('lock')}Bloquear / cambiar usuario</button>`;
+  else if (S.dlg === 'mas') inner = `<div class="row"><h2 class="grow">Más opciones</h2><button class="back" data-act="close">${ic('x', 20)}</button></div>${[['nuevo', 'plus', 'Recibir producto nuevo'], ['hist', 'clock', 'Historial'], ['invaj', 'tag', 'Ajustes del inventario'], ['conteo', 'count', 'Conteo físico'], ['reportes', 'chart', 'Reportes'], ['importar', 'file', 'Importar Excel'], ['ajustes', 'gear', 'Ajustes de la demo']].map(n => `<button class="btn b-ol big" style="justify-content:flex-start" data-act="go" data-v="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('')}<button class="btn b-gr big" data-act="lock">${ic('lock')}Bloquear / cambiar usuario</button>`;
   else if (S.dlg === 'wa') { const msg = esc(S.waMsg || ''), link = S.waLink || '';
     inner = `<h2 style="font-size:22px">Así se enviará el mensaje</h2><span class="sub">Para: ${P.wa ? 'el número ' + esc(P.wa) : 'el contacto que elijas en WhatsApp'}${P.wa ? '' : ' · <button class="btn b-ghost" style="height:auto;padding:0" data-act="go" data-v="ajustes">pon tu número</button>'}</span>
     <div style="background:#E7F7EC;border-radius:14px;padding:16px;white-space:pre-line;max-height:300px;overflow:auto">${msg}</div>
@@ -630,13 +932,46 @@ document.addEventListener('click', async e => {
     case 'pin': { const k = el.dataset.k; S.pinErr = false; if (k === 'C') S.pin = ''; else if (k === 'B') S.pin = S.pin.slice(0, -1); else if (S.pin.length < 4) S.pin += k;
       if (S.pin.length === 4) { if (S.pin === '1234') { login(); return; } S.pin = ''; S.pinErr = true; } render(); break; }
     case 'lock': S.user = null; S.view = 'lock'; S.dlg = null; S.pin = ''; render(); break;
-    case 'go': if (el.dataset.v === 'mov') S.mov = null; if (el.dataset.v === 'productos') { S.q = ''; S.cat = 0; S.alertOnly = false; } go(el.dataset.v); break;
+    case 'go': if (el.dataset.v === 'mov') S.mov = null; if (el.dataset.v === 'nuevo') S.nuevo = null; if (el.dataset.v === 'productos') { S.q = ''; S.cat = 0; S.alertOnly = false; } go(el.dataset.v); break;
     case 'mas': S.dlg = 'mas'; render(); break;
-    case 'close': S.dlg = null; render(); break;
+    case 'close': if (S.scanFor && S.dlg === 'scan') { S.dlg = S.scanFor.back || null; S.scanFor = null; } else S.dlg = null; render(); break;
     case 'alertas': S.alertOnly = true; S.cat = 0; S.q = ''; go('productos'); break;
     case 'cat': S.cat = Number(el.dataset.c); S.alertOnly = false; render(); break;
     case 'alertonly': S.alertOnly = !S.alertOnly; S.cat = 0; render(); break;
     case 'ficha': S.sel = id; S.dlg = 'ficha'; render(); break;
+    case 'hoy': S.dlg = 'hoy'; render(); break;
+    case 'movdet': S.dlgPrev = S.dlg; S.movk = el.dataset.k; S.dlg = 'movdet'; render(); break;
+    case 'dlgback': S.dlg = S.dlgPrev && S.dlgPrev !== 'movdet' ? S.dlgPrev : null; S.dlgPrev = null; render(); break;
+    case 'histday': S.hist ||= { tipo: 'todos', q: '' }; S.hist.day = el.dataset.d; S.hist.tipo = 'todos'; S.hist.lim = 40; if (S.view !== 'hist') go('hist'); else { S.dlg = null; render(); } break;
+    case 'hmore': S.hist.lim = (S.hist.lim || 40) + 60; render(); break;
+    case 'htipo': S.hist.lim = 40; S.hist.tipo = S.hist.tipo === el.dataset.t ? 'todos' : el.dataset.t; render(); break;
+    case 'expday': exportDia().catch(() => toast('No se pudo generar el archivo.')); break;
+    case 'edit': { const v = VBYID[id]; S.edit = { vid: id, precio: v.precio, costo: v.costo, min: v.min, ubic: v.ubic }; S.dlg = 'edit'; render(); break; }
+    case 'ubic': S.ubicEd = { vid: id, val: VBYID[id].ubic }; S.dlg = 'ubic'; render(); { const i = $('#ubin'); if (i) { i.focus(); i.select(); } } break;
+    case 'ubsug': S.ubicEd.val = el.dataset.u + ' · '; render(); { const i = $('#ubin'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } break;
+    case 'saveubic': { const v = VBYID[S.ubicEd.vid], nv = String(S.ubicEd.val).trim().replace(/\s*·\s*$/, ''); if (!nv) break; const ch = setCampo(v, 'ubic', nv); saveP(); S.sel = v.id; S.dlg = 'ficha'; render(); toast(ch ? 'Ubicación guardada: ' + nv : 'No había cambios.'); break; }
+    case 'nuevo': S.nuevo = null; go('nuevo'); break;
+    case 'nuevootro': S.nuevo = null; render(); window.scrollTo(0, 0); break;
+    case 'nuevocod': { const c = el.dataset.c; S.nuevo = null; go('nuevo'); S.nuevo.ean = c; render(); break; }
+    case 'nqty': S.nuevo.qty = Math.max(0, Math.round(((Number(S.nuevo.qty) || 0) + Number(el.dataset.d)) * 100) / 100); render(); break;
+    case 'nu': S.nuevo.u = el.dataset.u; render(); break;
+    case 'ntop': S.nuevo.top = S.nuevo.top === Number(el.dataset.c) ? 0 : Number(el.dataset.c); render(); break;
+    case 'nmarca': S.nuevo.otraMarca = false; S.nuevo.marca = S.nuevo.marca === el.dataset.m ? '' : el.dataset.m; render(); break;
+    case 'notra': S.nuevo.otraMarca = true; S.nuevo.marca = ''; render(); { const i = $('#nmarcain'); if (i) i.focus(); } break;
+    case 'savenuevo': if (S.nuevo.nombre.trim()) saveNuevo(); break;
+    case 'scanfor': scanPara(el.dataset.t); break;
+    case 'eaned': S.eanEd = { vid: id, val: VBYID[id].ean || '', dup: null }; S.dlg = 'ean'; render(); break;
+    case 'saveean': { const v = VBYID[S.eanEd.vid], c = String(S.eanEd.val).trim(); if (!c || eanDe(c, v.id)) break; const ch = setCampo(v, 'ean', c); saveP(); build(); S.sel = v.id; S.dlg = 'ficha'; render(); toast(ch ? 'Código guardado: ' + c : 'No había cambios.'); break; }
+    case 'comp': { const v = VBYID[id]; S.comp = { vid: id, nombre: PROD[v.pid].n, marca: v.marca === 'Sin marca' ? '' : v.marca, precio: v.precio || '', costo: v.costo || '', min: v.min || '', ubic: v.ubic === 'Por ubicar' ? '' : v.ubic, u: v.u, ean: v.ean || '', top: v.top || '', sub: CAT[v.sub] && CAT[v.sub].p ? v.sub : '', dup: null }; S.dlg = 'comp'; render(); break; }
+    case 'savecomp': saveComp(el.dataset.fin === '1'); break;
+    case 'saveedit': { const E = S.edit, v = VBYID[E.vid]; let n = 0; for (const f of ['precio', 'costo', 'min']) if (setCampo(v, f, Number(E[f]))) n++; if (setCampo(v, 'ubic', String(E.ubic).trim() || v.ubic)) n++; saveP(); S.dlg = null; toast(n ? 'Cambios guardados en ' + v.nombre + '.' : 'No había cambios.'); break; }
+    case 'ajmodo': S.aj.modo = el.dataset.m; S.aj.val = ''; S.aj.vals = {}; render(); break;
+    case 'ajcomo': S.aj.como = el.dataset.c; render(); break;
+    case 'ajsigno': S.aj.signo = Number(el.dataset.s); render(); break;
+    case 'ajlista': { const A = S.aj, g = VARS.filter(v => A.modo === 'marca' ? v.marca === A.val : String(v.top) === String(A.val)), lbl = 'Lista de precios · ' + (A.modo === 'marca' ? A.val : CAT[A.val]?.n); let n = 0; for (const v of g) { const e = A.vals[v.id]; if (!e) continue; let c = false; if (e.precio !== undefined && Number(e.precio) > 0) c = setCampo(v, 'precio', Number(e.precio), lbl) || c; if (e.costo !== undefined && Number(e.costo) >= 0 && e.costo !== '') c = setCampo(v, 'costo', Number(e.costo), lbl) || c; if (c) n++; } A.vals = {}; saveP(); toast(n ? 'Precios guardados en ' + n + ' productos.' : 'No había cambios.'); break; }
+    case 'ajcampo': S.aj.campo = el.dataset.c; render(); break;
+    case 'ajpct': S.aj.pct = Math.round(((Number(S.aj.pct) || 0) + Number(el.dataset.d)) * 10) / 10; render(); break;
+    case 'ajbulk': { const A = S.aj, g = VARS.filter(v => A.modo === 'marca' ? v.marca === A.val : String(v.top) === String(A.val)), name = A.modo === 'marca' ? A.val : CAT[A.val]?.n; S.dlg = { confirm: true, bulk: true, t: '¿' + cambioTxt(A) + ' a ' + name + '?', d: 'Se cambia el ' + (A.campo === 'precio' ? 'precio de venta' : A.campo === 'costo' ? 'costo' : 'precio de venta y el costo') + ' de ' + g.length + ' productos. Cada cambio queda en el historial con tu nombre.', ok: 'Sí, aplicar' }; render(); break; }
     case 'newmov': newMov(el.dataset.t, id || null); break;
     case 'settipo': S.mov.tipo = el.dataset.t; S.mov.motivo = MOTIVOS[el.dataset.t][0]; render(); break;
     case 'pickmov': S.mov.vid = id; S.mov.qty = 1; S.mov.pres = -1; render(); break;
@@ -651,7 +986,7 @@ document.addEventListener('click', async e => {
     case 'scan': stopCam(); S.scan = { live: true }; S.dlg = 'scan'; render(); startCam(); break;
     case 'torch': { const tr = CAM.stream && CAM.stream.getVideoTracks()[0]; if (tr) { CAM.light = !CAM.light; try { await tr.applyConstraints({ advanced: [{ torch: CAM.light }] }); } catch (err) { CAM.light = false; } render(); } break; }
     case 'camera': stopCam(); S.scan = { live: false }; render(); $('#fileCam').value = ''; $('#fileCam').click(); break;
-    case 'eanok': foundCode(($('#eanin')?.value || '').replace(/\D/g, '')); break;
+    case 'eanok': { const c = ($('#eanin')?.value || '').replace(/\D/g, ''); if (S.scanFor) gotCode(c); else foundCode(c); break; }
     case 'startconteo': S.conteo = { sub: Number(el.dataset.c), c: {} }; render(); break;
     case 'endconteo': S.conteo = null; render(); break;
     case 'review': S.conteo.review = true; render(); break;
@@ -669,10 +1004,11 @@ document.addEventListener('click', async e => {
     case 'imp3': S.imp.step = 3; render(); window.scrollTo(0, 0); break;
     case 'fix': S.imp.fix[Number(el.dataset.i)] = !S.imp.fix[Number(el.dataset.i)]; render(); break;
     case 'doimport': doImport(); break;
-    case 'undoimp': if (P.lastImport) { P.extra = JSON.parse(P.lastImport.before); P.movs = P.movs.slice(0, P.lastImport.movsLen); delete P.lastImport; saveP(); build(); } S.imp = null; go('importar'); toast('Se deshizo la carga.'); break;
+    case 'undoimp': if (P.lastImport) { P.extra = JSON.parse(P.lastImport.before); P.movs = P.movs.slice(0, P.lastImport.movsLen); if (P.lastImport.edits) { P.edits = JSON.parse(P.lastImport.edits); P.cambios = P.cambios.slice(0, P.lastImport.cambiosLen); } delete P.lastImport; saveP(); build(); } S.imp = null; go('importar'); toast('Se deshizo la carga.'); break;
     case 'savewa': P.wa = ($('#wain')?.value || '').replace(/\D/g, ''); saveP(); render(); break;
     case 'reset': S.dlg = { confirm: true, m: el.dataset.m, t: el.dataset.m === 'empty' ? '¿Dejar el inventario vacío?' : '¿Reiniciar la demo?', d: el.dataset.m === 'empty' ? 'Se quitan todos los productos de esta tablet para que puedas cargarlos desde un Excel.' : 'Vuelven los 2.390 productos de la ferretería y se borra lo registrado en esta tablet. Tu número de WhatsApp se conserva.', ok: el.dataset.m === 'empty' ? 'Sí, dejar vacío' : 'Sí, reiniciar' }; render(); break;
-    case 'confirmok': { const m = S.dlg.m; P = { wa: P.wa, movs: [], extra: [], empty: m === 'empty' }; saveP(); build(); S.dlg = null; S.pedido = null; S.imp = null; S.conteo = null; go(m === 'empty' ? 'importar' : 'inicio'); toast(m === 'empty' ? 'Inventario vacío. Carga tu Excel.' : 'Demo reiniciada.'); break; }
+    case 'confirmok': if (S.dlg.bulk) { const A = S.aj, g = VARS.filter(v => A.modo === 'marca' ? v.marca === A.val : String(v.top) === String(A.val)), lbl = 'Cambio por ' + (A.modo === 'marca' ? 'marca ' + A.val : 'categoría ' + CAT[A.val]?.n) + ' ' + (A.como === 'monto' ? (A.signo > 0 ? '+' : '−') + money(Number(A.monto)) : (A.pct > 0 ? '+' : '') + A.pct + '%'); let n = 0; for (const v of g) { if (A.campo !== 'costo' && setCampo(v, 'precio', nuevoValor(A, v.precio), lbl)) n++; if (A.campo !== 'precio' && setCampo(v, 'costo', nuevoValor(A, v.costo), lbl)) n++; } saveP(); S.dlg = null; toast('Listo: se actualizaron ' + g.length + ' productos.'); break; }
+    { const m = S.dlg.m; P = { wa: P.wa, movs: [], extra: [], empty: m === 'empty', cambios: [], edits: {} }; saveP(); build(); S.dlg = null; S.pedido = null; S.imp = null; S.conteo = null; go(m === 'empty' ? 'importar' : 'inicio'); toast(m === 'empty' ? 'Inventario vacío. Carga tu Excel.' : 'Demo reiniciada.'); break; }
     case 'install': if (INST.prompt) { INST.prompt.prompt(); try { await INST.prompt.userChoice; } catch (err) {} INST.prompt = null; render(); } break;
     case 'full': try { await document.documentElement.requestFullscreen(); } catch (err) { toast('Este navegador no permite pantalla completa aquí.'); } break;
   }
@@ -686,13 +1022,31 @@ document.addEventListener('input', e => {
   if (k === 'obs') { S.mov.obs = el.value; return; }
   if (k === 'cnt') { S.conteo.c[el.dataset.id] = el.value.replace(',', '.'); rerender(true); return; }
   if (k === 'map') { S.imp.map[Number(el.dataset.i)] = el.value; render(); return; }
+  if (k === 'qhist') { S.hist.q = el.value; rerender(true); return; }
+  if (k === 'hdate') { if (el.value) { S.hist.day = el.value; S.hist.tipo = 'todos'; render(); } return; }
+  if (k === 'qaj') { S.aj.q = el.value; rerender(true); return; }
+  if (k === 'nnombre') { S.nuevo.nombre = el.value; rerender(true); return; }
+  if (k === 'nqty') { const n = parseFloat(el.value.replace(',', '.')); S.nuevo.qty = isNaN(n) ? 0 : n; return; }
+  if (k === 'nmarca') { S.nuevo.marca = el.value; rerender(true); return; }
+  if (k === 'nubic') { S.nuevo.ubic = el.value; return; }
+  if (k === 'eaned') { S.eanEd.val = el.value.replace(/\D/g, ''); const o = eanDe(S.eanEd.val, S.eanEd.vid); S.eanEd.dup = o ? o.id : null; rerender(true); return; }
+  if (k === 'cp') { const f = el.dataset.f; S.comp[f] = ['precio', 'costo', 'min', 'ean'].includes(f) ? el.value.replace(/[^\d.]/g, '') : el.value; if (f === 'ean') { const o = S.comp.ean && eanDe(S.comp.ean, S.comp.vid); S.comp.dup = o ? o.id : null; } rerender(true); return; }
+  if (k === 'cptop') { S.comp.top = el.value; S.comp.sub = ''; render(); return; }
+  if (k === 'cpsub') { S.comp.sub = el.value; return; }
+  if (k === 'cpu') { S.comp.u = el.value; return; }
+  if (k === 'ubin') { S.ubicEd.val = el.value; rerender(true); return; }
+  if (k === 'ajval') { S.aj.val = el.value; S.aj.vals = {}; render(); return; }
+  if (k === 'ajmonto') { S.aj.monto = el.value.replace(/\D/g, ''); rerender(true); return; }
+  if (k === 'ajrow') { const id = el.dataset.id; (S.aj.vals[id] ||= {})[el.dataset.f] = el.value.replace(/\D/g, ''); rerender(true); return; }
+  if (k === 'ajpct') { S.aj.pct = el.value.replace(',', '.'); rerender(true); return; }
+  if (k === 'ed') { S.edit[el.dataset.f] = el.dataset.f === 'ubic' ? el.value : el.value.replace(/[^\d.,]/g, '').replace(',', '.'); rerender(true); return; }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'eanin') foundCode(e.target.value.replace(/\D/g, '')); if (e.key === 'Escape' && S.dlg) { S.dlg = null; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'eanin') { const c = e.target.value.replace(/\D/g, ''); if (S.scanFor) gotCode(c); else foundCode(c); } if (e.key === 'Escape' && S.dlg) { S.dlg = null; render(); } });
 $('#fileXls').addEventListener('change', e => { const f = e.target.files[0]; if (f) readFile(f); });
 $('#fileCam').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   S.scan = { busy: true }; render();
-  try { const code = await decodeImage(f); foundCode(code || ''); } catch (err) { S.scan = { err: 'No pudimos leer la foto. Intenta de nuevo o escribe el número.' }; render(); }
+  try { const code = await decodeImage(f); if (S.scanFor) gotCode(code || ''); else foundCode(code || ''); } catch (err) { S.scan = { err: 'No pudimos leer la foto. Intenta de nuevo o escribe el número.' }; render(); }
 });
 setInterval(() => { if (S.view === 'lock') render(); }, 30000);
 

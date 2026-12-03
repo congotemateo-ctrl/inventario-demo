@@ -17,4 +17,4 @@ Demo de una app de inventario para ferretería. Los datos son ficticios.
 
 ## Actualizar
 
-Sube el archivo nuevo con el mismo nombre. Si cambiaste `index.html` o `data.json`, cambia también el número de `VERSION` en `sw.js` (por ejemplo `inv-demo-v4`) para que las tablets que la tienen instalada descarguen la versión nueva.
+Sube el archivo nuevo con el mismo nombre. Si cambiaste `index.html` o `data.json`, cambia también el número de `VERSION` en `sw.js` (por ejemplo de `inv-demo-v7` a `inv-demo-v8`) para que las tablets que la tienen instalada descarguen la versión nueva.

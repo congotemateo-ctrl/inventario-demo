@@ -1,6 +1,6 @@
 // Service worker: deja la demo funcionando sin internet.
 // Al publicar una versión nueva, cambia VERSION para que las tablets la descarguen.
-const VERSION = 'inv-demo-v3';
+const VERSION = 'inv-demo-v7';
 const CORE = ['./', './index.html', './data.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
